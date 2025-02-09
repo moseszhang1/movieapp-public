@@ -44,7 +44,7 @@ SECRET_KEY = 'django-insecure-n8-ru@bb$2$7muu+3837o$k$k*3tg3!@au+mtqk7d*hv40ny1%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['movierentals-23360a91dbb1.herokuapp.com', 'localhost', '127.0.0.1']
 
 
 # Application definition

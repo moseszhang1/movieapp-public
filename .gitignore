@@ -1,5 +1,5 @@
 /shelf/
 /workplace.xml
 .env
-venv/
+.venv
 __pycache__/

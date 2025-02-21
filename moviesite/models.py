@@ -1,5 +1,5 @@
 from django.db import models
-from django.db import timezone
+from django.utils import timezone
 
 class Movie(models.Model):
     title = models.CharField(max_length=100)
@@ -12,7 +12,7 @@ class Movie(models.Model):
     rating = models.DecimalField(max_digits=3, decimal_places=2)
     year_released = models.IntegerField()
     runtime = models.IntegerField()
-    comments = models.TextField()
+    comments = models.TextField(null=True, blank=True)
     collections = models.ManyToManyField('Collection', related_name='movies')
 
     def __str__(self):
@@ -36,7 +36,7 @@ class Rental(models.Model):
     )
 
     def __str__(self):
-        return f"{self.customer} - {self.movie.title} ({self.status})" 
+        return f"{self.user} - {self.movie.title} ({self.status})" 
 
 
 class Review(models.Model):

@@ -17,6 +17,8 @@ from dotenv import load_dotenv
 from pathlib import Path
 import dj_database_url
 
+load_dotenv()
+
 GOOGLE_OAUTH_CLIENT_ID = os.environ.get('GOOGLE_OAUTH_CLIENT_ID')
 if not GOOGLE_OAUTH_CLIENT_ID:
     raise ValueError(
@@ -68,7 +70,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'moviesite.apps.MoviesiteConfig',
-    'sim',
 ]
 
 MIDDLEWARE = [

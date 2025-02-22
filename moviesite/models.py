@@ -31,12 +31,13 @@ class Rental(models.Model):
     rental_date = models.DateTimeField(default=timezone.now)
     return_date = models.DateTimeField()
     status = models.CharField(
+        max_length=10,  # Add max_length
         choices=[('rented', 'Rented'), ('returned', 'Returned')],
         default='rented'
     )
 
     def __str__(self):
-        return f"{self.user} - {self.movie.title} ({self.status})" 
+        return f"{self.user} - {self.movie.title} ({self.status})"
 
 
 class Review(models.Model):
@@ -60,7 +61,8 @@ class Collection(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
     genre = models.CharField(max_length=100)
-    visibility = models.CharField( #determines if a collection is public or private
+    visibility = models.CharField(  
+        max_length=10,  # Add max_length
         choices=VISIBILITY_CHOICES,
         default=PUBLIC,
     )

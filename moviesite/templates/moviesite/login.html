@@ -1,18 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Movie Site</title>
-</head>
+  </head>
 
-<body>
-    <h2>Log In via Google</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form }}
-        <button type="submit">Log In as Patron</button>
-        <button type="submit">Log In as Librarian</button>
-    </form>
-</body>
-</html> 
+  <body>
+    <p>Click here to <a href="/login-patron">log in as a patron.</a></p>
+    <p>Click here to <a href="/login-librarian">log in as a librarian.</a></p>
+  </body>
+</html>

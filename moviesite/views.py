@@ -8,8 +8,7 @@ import os
 
 
 def index(request):
-    template = loader.get_template('moviesite/index.html')
-    return HttpResponse(template.render()) 
+    return render(request, 'moviesite/index.html')
 
 def login(request):
     return render(request, 'moviesite/login.html')
@@ -72,3 +71,4 @@ def auth_receiver_librarian(request):
 def sign_out(request):
     del request.session['user_data']
     return redirect('login')
+

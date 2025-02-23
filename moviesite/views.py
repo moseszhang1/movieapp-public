@@ -4,9 +4,7 @@ from  django.template import loader
 
 
 def index(request):
-    template = loader.get_template('moviesite/index.html')
-    return HttpResponse(template.render()) 
+    return render(request, 'moviesite/index.html')
 
 def render_login(request):
-    template = loader.get_template('moviesite/login.html')
-    return HttpResponse(template.render())
+    return render(request, 'moviesite/login.html')

@@ -1,4 +1,4 @@
 body {
-    background: white url("{% static 'moviesite/images/home-background.jpg' %}") no-repeat center center;
+    background: white url('../images/home-background.jpg') no-repeat center center;
     background-size: cover;
 }

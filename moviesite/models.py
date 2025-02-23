@@ -1,3 +1,4 @@
+from django.utils import models
 from django.utils import timezone
 
 class Movie(models.Model):

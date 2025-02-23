@@ -7,6 +7,53 @@
     <title>Movie Site</title>
     <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <style>
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .card {
+            width: 24rem;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            transition: transform 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-body {
+            padding: 2.5rem;
+        }
+        .card-title {
+            font-size: 2.5rem;
+            color: '#406E48';
+            font-style: ;
+            margin-bottom: 1.5rem;
+        }
+        .card-text {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        .btn-custom {
+            display: block;
+            background-color: #406E48;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 1rem;
+            transition: background-color 0.2s ease;
+        }
+        .btn-custom:hover {
+            background-color: #355a3b;
+            color: white;
+        }
+    </style>
 </head>
 
 <body>
@@ -15,7 +62,7 @@
             <div class="navbar-expand" id="navbarColor01">
                 <ul class="navbar-nav me-auto">
                     <a class="nav-link active" style="padding-right: 3em;" href="#">Movies</a>
-                    <a class="nav-link" style="padding-right: 3em;">Search</a>  <!-- add links later -->
+                    <a class="nav-link" style="padding-right: 3em;">Search</a>
                 </ul>
             </div>
             <div class="d-flex">
@@ -23,6 +70,17 @@
             </div>
         </div>
     </nav>
+
+    <div class="card-container">
+        <div class="card shadow-lg">
+            <div class="card-body text-center">
+                <p class="card-title">filmshelf</h5>
+                <p class="card-text">choose your next action below:</p>
+                <a href="#" class="btn-custom">browse movies</a>
+                <a href="/login" class="btn-custom">login</a>
+            </div>
+        </div>
+    </div>
 
     {% include 'moviesite/footer.html' %}
 </body>

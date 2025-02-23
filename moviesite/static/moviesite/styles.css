@@ -1,4 +1,3 @@
 body {
-    background: white url('../images/home-background.jpg') no-repeat center center;
-    background-size: cover;
+    background: url('../moviesite/images/home-background.jpg');
 }

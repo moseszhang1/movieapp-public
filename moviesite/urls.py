@@ -13,6 +13,6 @@ urlpatterns = [
     path('sign-out/', views.sign_out, name='sign_out'),
     path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
     path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
-    path('upload-profile-picture/', views.user_profile_image_upload, name='user_profile_image_upload'),
+    path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

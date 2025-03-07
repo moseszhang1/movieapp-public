@@ -7,7 +7,7 @@ class Movie(models.Model):
     status = models.CharField(max_length=100)
     location = models.CharField(max_length=100)
     plot_description = models.TextField()
-    image = models.ImageField(upload_to='images/') #change this when we use AWS S3
+    image = models.ImageField(upload_to='images/movies/')  #stores movie images in a 'movies' folder in S3
     genre = models.CharField(max_length=100) #collection identifier
     rating = models.DecimalField(max_digits=3, decimal_places=2)
     year_released = models.IntegerField()
@@ -21,6 +21,7 @@ class Movie(models.Model):
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
    last_name = models.CharField(max_length=100)
+   profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
 
    def __str__(self):
        return self.first_name + " " + self.last_name

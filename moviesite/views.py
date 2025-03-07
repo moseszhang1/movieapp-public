@@ -5,6 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
+from .forms import MovieImageUploadForm, UserProfileImageUploadForm
 
 
 def index(request):
@@ -72,3 +73,25 @@ def sign_out(request):
     del request.session['user_data']
     return redirect('login')
 
+#image upload
+def movie_image_upload(request):
+    if request.method == 'POST' and 'movie_image' in request.FILES:
+        form = MovieImageUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return HttpResponse("Movie image uploaded successfully!")
+    else:
+        form = MovieImageUploadForm()
+
+    return render(request, 'upload_image.html', {'form': form})
+
+def user_profile_image_upload(request):
+    if request.method == 'POST' and 'profile_picture' in request.FILES:
+        form = UserProfileImageUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return HttpResponse("Profile image uploaded successfully!")
+    else:
+        form = UserProfileImageUploadForm()
+
+    return render(request, 'moviesite/home_patron.html', {'form': form})

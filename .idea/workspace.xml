@@ -5,12 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="41539493-2c53-43c7-8989-e56c5413cc23" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/moviesite/forms.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/movierentals/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/movierentals/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/moviesite/templates/moviesite/home_patron.html" beforeDir="false" afterPath="$PROJECT_DIR$/moviesite/templates/moviesite/home_patron.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/moviesite/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/moviesite/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/moviesite/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/moviesite/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -23,13 +35,16 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/22smu/PycharmProjects/project-a-11&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "last_opened_file_path": "C:/Users/22smu/PycharmProjects/project-a-11/imagetesting"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\22smu\PycharmProjects\project-a-11\imagetesting" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\22smu\PycharmProjects\project-a-11" />
     </key>

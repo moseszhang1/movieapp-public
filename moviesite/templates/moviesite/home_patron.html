@@ -49,22 +49,6 @@
       .g_id_signin {
         margin-top: 20px;
       }
-
-      /* Add styling for upload form */
-      .upload-container {
-        margin-top: 20px;
-      }
-      .upload-btn {
-        background-color: #007bff;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-      }
-      .upload-btn:hover {
-        background-color: #0056b3;
-      }
     </style>
   </head>
 
@@ -77,16 +61,6 @@
         <p>Your email is {{ request.session.user_data.email }}</p>
         <img src="{{ request.session.user_data.picture }}" alt="User picture" />
         <p>Click here to <a href="/sign-out">Sign out</a></p>
-
-        <!-- Add form for profile picture upload -->
-        <div class="upload-container">
-          <form action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-            <label for="profile_picture">Upload a profile picture:</label>
-            <input type="file" name="profile_picture" accept="image/*" required />
-            <button type="submit" class="upload-btn">Upload</button>
-          </form>
-        </div>
       </div>
       {% else %}
       <div>

@@ -2,7 +2,7 @@ name: Django CI
 
 on:
   push:
-    branches: '**'
+    branches: [ "main", "lib-add-item" ]
   pull_request:
     branches: [ "main" ]
 

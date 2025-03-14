@@ -47,7 +47,7 @@ jobs:
 
       - name: Run Migrations
         env:
-          DATABASE_URL: postgres://test_user:test_pass@postgres:5432/test_db?sslmode=disable
+          DATABASE_URL: postgres://test_user:test_pass@localhost:5432/test_db
         run: python manage.py migrate
 
       - name: Run Tests

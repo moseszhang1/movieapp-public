@@ -15,4 +15,4 @@ class UserProfileImageUploadForm(forms.ModelForm):
 class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
-        fields = ['title', 'description', 'visibility', 'genre']
+        fields = ['title', 'description', 'visibility', 'genre', 'movie']

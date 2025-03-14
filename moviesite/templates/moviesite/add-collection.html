@@ -45,6 +45,11 @@
             background-color: #355a3b;
             color: white;
         }
+        textarea { 
+            width: 100%; 
+            height: 5rem;  /
+            resize: vertical; 
+        }
     </style>
 </head>
 
@@ -66,6 +71,11 @@
                     <div class="form-group">
                         <label for="id_description">Description</label>
                         {{ form.description }}
+                    </div>
+                    <br>
+                    <div class="form-group">
+                        <label for="id_movies">Movies</label>
+                        {{ form.movies }}
                     </div>
                     <br>
                     <div class="form-group">

@@ -68,6 +68,7 @@ class Collection(models.Model):
         default=PUBLIC,
     )
     users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.title

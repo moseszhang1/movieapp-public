@@ -50,7 +50,11 @@ if os.getenv('DATABASE_URL'):
     }
 else:
     DATABASES = {
-        'default': dj_database_url.config(default=os.getenv('DATABASE_URL'), ssl_require=False)
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+            'OPTIONS': {'ssl_mode': 'DISABLED'},
+        }
     }
 
 MIDDLEWARE = [

@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, UserProfileImageUploadForm
+from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm
 
 
 def index(request):
@@ -100,3 +100,17 @@ def user_profile_image_upload(request):
     else:
         form = UserProfileImageUploadForm()
     return render(request, 'moviesite/home_patron.html', {'form': form})
+
+# create a collection
+def add_collection(request):
+    if request.method == 'POST':
+        form = CollectionForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('home-librarian')  # Redirect to the librarian home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = CollectionForm()
+    return render(request, 'moviesite/add-collection.html', {'form': form})

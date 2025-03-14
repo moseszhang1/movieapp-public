@@ -53,7 +53,7 @@ nest-asyncio==1.6.0
 openai==1.59.8
 opentelemetry-api==1.29.0
 packaging==24.1
-# pillow==11.1.0
+pillow==11.1.0
 postgrest==0.16.10
 proto-plus==1.26.0
 protobuf==4.25.5
@@ -90,4 +90,3 @@ yarl==1.9.4
 zipp==3.21.0
 boto3
 django-storages
-Pillow==8.4.0

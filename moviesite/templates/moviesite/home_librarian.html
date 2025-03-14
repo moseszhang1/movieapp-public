@@ -53,6 +53,8 @@
   </head>
 
   <body>
+    {% include 'moviesite/patron-navbar.html' %}
+    <h1>Librarian Home</h1>
     <div class="container">
       {% if request.session.user_data %}
       <div>

@@ -27,6 +27,9 @@ def home_patron(request):
 def home_librarian(request):
     return render(request, 'moviesite/home_librarian.html')
 
+def add_collection(request):
+    return render(request, 'moviesite/add-collection.html')
+
 @csrf_exempt
 def auth_receiver_patron(request):
     """

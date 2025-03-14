@@ -14,5 +14,6 @@ urlpatterns = [
     path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
     path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
+    path('add-collection', views.add_collection, name='add-collection'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

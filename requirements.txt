@@ -6,9 +6,9 @@ annotated-types==0.7.0
 anyio==4.4.0
 asgiref==3.8.1
 attrs==24.2.0
-# autogen-agentchat==0.4.2
-# autogen-core==0.4.2
-# autogen-ext==0.4.2
+autogen-agentchat==0.4.2
+autogen-core==0.4.2
+autogen-ext==0.4.2
 beautifulsoup4==4.13.3
 blinker==1.8.2
 cachetools==5.5.2
@@ -50,10 +50,10 @@ jsonref==1.1.0
 MarkupSafe==2.1.5
 multidict==6.0.5
 nest-asyncio==1.6.0
-# openai==1.59.8
+openai==1.59.8
 opentelemetry-api==1.29.0
 packaging==24.1
-# pillow==11.1.0
+pillow==11.1.0
 postgrest==0.16.10
 proto-plus==1.26.0
 protobuf==4.25.5
@@ -90,3 +90,4 @@ yarl==1.9.4
 zipp==3.21.0
 boto3
 django-storages
+Pillow==8.4.0

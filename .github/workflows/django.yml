@@ -52,5 +52,5 @@ jobs:
 
       - name: Run Tests
         env:
-          DATABASE_URL: postgres://test_user:test_pass@localhost:5432/test_db
+          DATABASE_URL: postgres://test_user:test_pass@postgres:5432/test_db?sslmode=disable
         run: python manage.py test

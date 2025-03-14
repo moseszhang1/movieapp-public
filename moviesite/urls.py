@@ -8,12 +8,23 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('login-patron/', views.login_patron, name='login-patron'),
     path('login-librarian/', views.login_librarian, name='login-librarian'),
+
+    # home pages for patron and librarian
+    # this is where users are ultimately redirected to after logging in
+    # check comments about auth-receiver urls for more details
     path('home-patron/', views.home_patron, name='home-patron'),
     path('home-librarian/', views.home_librarian, name='home-librarian'),
+
     path('sign-out/', views.sign_out, name='sign_out'),
+
+    # the two following urls are auth receivers for the login process
+    # upon login in using google, the app first redirects to these
+    # the pages save user data into the current session and redirects directly to home pages
+    # you can access these in html using request.session.user_data (check home_librarian.html for examples)
     path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
     path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
+    
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection', views.add_collection, name='add-collection'),
 
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

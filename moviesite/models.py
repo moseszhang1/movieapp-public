@@ -72,3 +72,7 @@ class Collection(models.Model):
 
     def __str__(self):
         return self.title
+    
+class MovieToCollection(models.Model):
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE)

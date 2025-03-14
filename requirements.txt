@@ -90,4 +90,3 @@ yarl==1.9.4
 zipp==3.21.0
 boto3
 django-storages
-Pillow==8.4.0

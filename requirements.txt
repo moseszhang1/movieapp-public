@@ -7,8 +7,8 @@ anyio==4.4.0
 asgiref==3.8.1
 attrs==24.2.0
 # autogen-agentchat==0.4.2
-autogen-core==0.4.2
-autogen-ext==0.4.2
+# autogen-core==0.4.2
+# autogen-ext==0.4.2
 beautifulsoup4==4.13.3
 blinker==1.8.2
 cachetools==5.5.2

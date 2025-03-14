@@ -15,7 +15,20 @@ class UserProfileImageUploadForm(forms.ModelForm):
 class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
-        fields = ['title', 'description', 'visibility', 'genre', 'movie']
+        fields = ['title', 'description', 'visibility']
 
-#things to do
-#how tf to add movies --> 
+class MovieForm(forms.ModelForm):
+    class Meta:
+        model = Movie
+        fields = [
+            'title', 
+            'status', 
+            'location', 
+            'plot_description', 
+            'image', 
+            'rating', 
+            'year_released', 
+            'runtime', 
+            'comments', 
+            'genres'
+        ]

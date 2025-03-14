@@ -26,5 +26,6 @@ urlpatterns = [
     
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection', views.add_collection, name='add-collection'),
+    path('add-movie', views.add_movie, name='add-movie'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

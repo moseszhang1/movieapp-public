@@ -16,3 +16,6 @@ class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
         fields = ['title', 'description', 'visibility', 'genre', 'movie']
+
+#things to do
+#how tf to add movies --> 

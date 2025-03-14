@@ -32,6 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Debug environment
+        run: |
+          echo "DATABASE_URL is currently: $DATABASE_URL"
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v4
         with:
@@ -44,6 +48,10 @@ jobs:
 
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+
+      # Optional extra wait if you suspect issues with container readiness
+      - name: Wait for Postgres
+        run: sleep 10
 
       - name: Run Migrations
         env:

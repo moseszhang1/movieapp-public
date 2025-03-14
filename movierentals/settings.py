@@ -50,11 +50,10 @@ if os.getenv('DATABASE_URL'):
     }
 else:
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-            
-        }
+        'default': dj_database_url.config(
+            default='postgres://test_user:test_pass@localhost:5432/test_db',
+            ssl_require=False
+        )
     }
 
 MIDDLEWARE = [

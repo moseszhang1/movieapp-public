@@ -45,14 +45,6 @@ jobs:
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
-      # Ensure PostgreSQL is ready before running migrations or tests
-      - name: Wait for PostgreSQL to be ready
-        run: |
-          until pg_isready -h postgres -p 5432 -U test_user; do
-            echo "Waiting for PostgreSQL to be ready..."
-            sleep 2
-          done
-
       - name: Run Migrations
         env:
           DATABASE_URL: postgres://test_user:test_pass@postgres:5432/test_db?sslmode=disable

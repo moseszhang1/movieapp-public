@@ -50,9 +50,6 @@ jobs:
 
       - name: Debug DATABASE_URL
         run: echo "DATABASE_URL=${{ secrets.DATABASE_URL }}"
-      
-      - name: Run Migrations
-        run: python manage.py migrate
 
       - name: Wait for Postgres to be ready
         run: |
@@ -60,6 +57,9 @@ jobs:
           echo "Waiting for postgres to be ready..."
           sleep 2
           done
+      - name: Log into PostgreSQL
+        run: |
+            psql -h localhost -U test_user -d test_db -c "\l"
 
       - name: Run Tests
         run: python manage.py test

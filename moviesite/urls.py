@@ -23,6 +23,8 @@ urlpatterns = [
     # you can access these in html using request.session.user_data (check home_librarian.html for examples)
     path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
     path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
+    path('movie-homepage/', views.collection_homepage, name='movie-homepage'),
+
     
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection', views.add_collection, name='add-collection'),

@@ -18,9 +18,9 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_DB: test_db
-          POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_pass
+          POSTGRES_DB: dfehgc2fm8o8bl
+          POSTGRES_USER: u7d1je3p34o06n
+          POSTGRES_PASSWORD: PASS
         ports:
           - 5432:5432
         options: >-

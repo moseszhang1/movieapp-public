@@ -60,7 +60,7 @@ jobs:
       - name: Log into PostgreSQL
         run: |
             export PGPASSWORD="${{ secrets.PASS}}"
-            psql -h {{ secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
+            psql -h ${{ secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
 
       - name: Run Tests
         run: python manage.py test

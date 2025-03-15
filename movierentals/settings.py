@@ -49,7 +49,6 @@ if os.getenv('DATABASE_URL'):
         'default': dj_database_url.config(default=os.getenv('DATABASE_URL'), ssl_require=True)  # Use SSL for Heroku
     }
 else:
-    # Use SQLite when DATABASE_URL is not set (for local dev)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',

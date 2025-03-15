@@ -21,6 +21,7 @@ jobs:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
           POSTGRES_PASSWORD: test_pass
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5433:5432
         options: >-
@@ -45,14 +46,21 @@ jobs:
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
+      - name: Debug Database Connection
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          PGPASSWORD=test_pass psql -h localhost -p 5433 -U test_user -d test_db -c "SELECT 1;" || echo "Direct DB connection failed"
+
       - name: Run Migrations
         env:
           DATABASE_URL: postgresql://test_user:test_pass@localhost:5433/test_db
-          DJANGO_DB_SSLMODE: disable
+          PGSSLMODE: disable
+          POSTGRES_SSLMODE: disable
         run: python manage.py migrate
 
       - name: Run Tests
         env:
           DATABASE_URL: postgresql://test_user:test_pass@localhost:5433/test_db
-          DJANGO_DB_SSLMODE: disable
+          PGSSLMODE: disable
+          POSTGRES_SSLMODE: disable
         run: python manage.py test

@@ -46,7 +46,7 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
 if os.getenv('DATABASE_URL'):
     DATABASES = {
-        'default': dj_database_url.config(default=os.getenv('DATABASE_URL'), ssl_require=True)  # Use SSL for Heroku
+        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)  # Use SSL for Heroku
     }
 else:
     DATABASES = {

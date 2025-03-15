@@ -59,7 +59,8 @@ jobs:
           done
       - name: Log into PostgreSQL
         run: |
-            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
+          export PGPASSWORD="${{ secrets.PASS }}"
+          psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
 
       - name: Run Tests
         run: python manage.py test

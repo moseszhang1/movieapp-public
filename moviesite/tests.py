@@ -13,7 +13,6 @@ class BasicTests(TestCase):
             status="available",
             location="New York",
             plot_description="This is a test movie",
-            genre="Action",
             rating=4.5,
             year_released=2021,
             runtime=120
@@ -22,7 +21,6 @@ class BasicTests(TestCase):
         self.assertEqual(movie.status, "available")
         self.assertEqual(movie.location, "New York")
         self.assertEqual(movie.plot_description, "This is a test movie")
-        self.assertEqual(movie.genre, "Action")
         self.assertEqual(movie.rating, 4.5)
         self.assertEqual(movie.year_released, 2021)
         self.assertEqual(movie.runtime, 120)
@@ -33,7 +31,6 @@ class BasicTests(TestCase):
             status="available",
             location="New York",
             plot_description="This is a test movie",
-            genre="Action",
             rating=4.5,
             year_released=2021,
             runtime=120

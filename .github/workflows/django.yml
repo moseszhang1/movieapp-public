@@ -53,14 +53,14 @@ jobs:
 
       - name: Wait for Postgres to be ready
         run: |
-          while ! pg_isready -h localhost -p 5432 -U u7d1je3p34o06n; do
+          while ! pg_isready -h ${{ secrets.HOST}} -p 5432 -U u7d1je3p34o06n; do
           echo "Waiting for postgres to be ready..."
           sleep 2
           done
       - name: Log into PostgreSQL
         run: |
-            export PGPASSWORD="${{ secrets.POSTGRES_PASSWORD }}"
-            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
+            export PGPASSWORD="${{ secrets.PASS}}"
+            psql -h {{ secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "\l"
 
       - name: Run Tests
         run: python manage.py test

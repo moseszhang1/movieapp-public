@@ -46,7 +46,7 @@ jobs:
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
     
       - name: Set up database URL
-        run: echo "DATABASE_URL=postgresql://test_user:test_pass@localhost:5432/test_db" >> $GITHUB_ENV
+        run: echo "DATABASE_URL=postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable" >> $GITHUB_ENV
 
       - name: Run Migrations
         env:

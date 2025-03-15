@@ -50,10 +50,12 @@ jobs:
       - name: Set up database URL
         run: echo "DATABASE_URL=${{ secrets.DATABASE_URL}}" >> $GITHUB_ENV
 
-      - name: Create test database
+      - name: Create postgres role for test database
         run: |
-          export PGPASSWORD="${{ secrets.PASS }}"
-          psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE DATABASE test_dfehgc2fm8o8bl OWNER u7d1je3p34o06n;"
-      
+            sudo apt-get install -y postgresql-client
+            export PGPASSWORD="${{ secrets.PASS }}"
+            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE USER postgres SUPERUSER;"
+            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "ALTER USER postgres WITH PASSWORD '${{ secrets.PASS }}';"
+     
       - name: Run Tests
         run: python manage.py test

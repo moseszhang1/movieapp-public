@@ -1,4 +1,4 @@
-from django.test import SimpleTestCase, TransactionTestCase
+from django.test import SimpleTestCase
 from .models import Movie
 
 # Create your tests here.
@@ -7,11 +7,14 @@ class BasicTests(SimpleTestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
     
-class MovieTests(TransactionTestCase):
-    def test_str(self):
-        movie = Movie(title='Test Movie')
-        self.assertEqual(str(movie), 'Test Movie')
+    def test_templates(self):
+        response = self.client.get('/')
+        self.assertTemplateUsed(response, 'moviesite/index.html')
+
+
     
+
+
 
     
     

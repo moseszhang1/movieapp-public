@@ -44,16 +44,16 @@ jobs:
 
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
-    
-      - name: Set up database URL
-        run: echo "DATABASE_URL=postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable" >> $GITHUB_ENV
+    #TEMPORARY UNTIL WE GET POSTGRES SET UP ON HEROKU.
+    #   - name: Set up database URL
+    #     run: echo "DATABASE_URL=postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable" >> $GITHUB_ENV
 
       - name: Run Migrations
-        env:
-          DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable
+        # env:
+        #   DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable
         run: python manage.py migrate
       
       - name: Run Tests
-        env:
-          DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable
+        # env:
+        #   DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db?sslmode=disable
         run: python manage.py test

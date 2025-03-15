@@ -1,8 +1,8 @@
-from django.test import TestCase
+from django.test import SimpleTestCase
 from .models import Movie
 
 # Create your tests here.
-class BasicTests(TestCase):
+class BasicTests(SimpleTestCase):
     def test_homepage(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)

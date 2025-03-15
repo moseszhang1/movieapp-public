@@ -54,8 +54,7 @@ jobs:
         run: |
             sudo apt-get install -y postgresql-client
             export PGPASSWORD="${{ secrets.PASS }}"
-            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE USER postgres SUPERUSER;"
-            psql -h localhost -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "ALTER USER postgres WITH PASSWORD '${{ secrets.PASS }}';"
+            psql -h ${{secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE ROLE postgres WITH SUPERUSER LOGIN PASSWORD '${{ secrets.PASS }}';"
      
       - name: Run Tests
         run: python manage.py test

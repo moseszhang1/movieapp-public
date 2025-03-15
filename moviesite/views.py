@@ -129,5 +129,8 @@ def add_movie(request):
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
+
+# index can render collections_homepage via button (in index.html)
+# all pages should render collections_homepage via navbar (home_navbar.html, librarian_navbar.html, patron_navbar.html)
 def collections_homepage(request):
     return render(request, 'moviesite/collections_homepage.html')

@@ -23,6 +23,11 @@ urlpatterns = [
     # you can access these in html using request.session.user_data (check home_librarian.html for examples)
     path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
     path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
+
+
+    # this url leads to the collections homepage 
+    # this page can be seen by both users and non-users
+    # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
 
     

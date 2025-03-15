@@ -24,7 +24,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U test_user -d test_db"
+          --health-cmd "pg_isready -U u7d1je3p34o06n -d dfehgc2fm8o8bl"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -56,7 +56,7 @@ jobs:
 
       - name: Wait for Postgres to be ready
         run: |
-          while ! pg_isready -h localhost -p 5432 -U test_user; do
+          while ! pg_isready -h localhost -p 5432 -U u7d1je3p34o06n; do
           echo "Waiting for postgres to be ready..."
           sleep 2
           done

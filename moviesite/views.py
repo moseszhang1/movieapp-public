@@ -129,5 +129,5 @@ def add_movie(request):
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
-def movie_homepage(request):
-    return render(request, 'moviesite/movie_homepage.html')
+def collections_homepage(request):
+    return render(request, 'moviesite/collections_homepage.html')

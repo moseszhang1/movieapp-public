@@ -50,6 +50,13 @@ jobs:
 
       - name: Run Migrations
         run: python manage.py migrate
+    
+      - name: Wait for Postgres to be ready
+        run: |
+            while ! pg_isready -h localhost -p 5432 -U test_user; do
+            echo "Waiting for postgres to be ready..."
+            sleep 2
+            done
 
       - name: Run Tests
         run: python manage.py test

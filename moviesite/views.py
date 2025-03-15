@@ -128,3 +128,6 @@ def add_movie(request):
     else:
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
+
+def movie_homepage(request):
+    return render(request, 'moviesite/movie_homepage.html')

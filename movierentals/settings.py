@@ -74,7 +74,7 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-n8-ru@bb$2$7muu+3837o$k$k*3tg3!@au+mtqk7d*hv40ny1%'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 DEBUG = True
 ALLOWED_HOSTS = ['movierentals-23360a91dbb1.herokuapp.com', 'localhost', '127.0.0.1']

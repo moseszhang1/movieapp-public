@@ -22,7 +22,7 @@ jobs:
           POSTGRES_USER: test_user
           POSTGRES_PASSWORD: test_pass
         ports:
-          - 5432:5432
+          - 5433:5432
         options: >-
           --health-cmd "pg_isready -U test_user -d test_db"
           --health-interval 10s
@@ -47,12 +47,12 @@ jobs:
 
       - name: Run Migrations
         env:
-          DATABASE_URL: postgres://test_user:test_pass@localhost:5432/test_db?sslmode=disable
-          PGSSLMODE: disable
+          DATABASE_URL: postgresql://test_user:test_pass@localhost:5433/test_db
+          DJANGO_DB_SSLMODE: disable
         run: python manage.py migrate
 
       - name: Run Tests
         env:
-          DATABASE_URL: postgres://test_user:test_pass@localhost:5432/test_db?sslmode=disable
-          PGSSLMODE: disable
+          DATABASE_URL: postgresql://test_user:test_pass@localhost:5433/test_db
+          DJANGO_DB_SSLMODE: disable
         run: python manage.py test

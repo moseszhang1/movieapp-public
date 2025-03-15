@@ -5,6 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
+from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm
 
 
 def index(request):
@@ -25,6 +26,9 @@ def home_patron(request):
 
 def home_librarian(request):
     return render(request, 'moviesite/home_librarian.html')
+
+def add_collection(request):
+    return render(request, 'moviesite/add-collection.html')
 
 @csrf_exempt
 def auth_receiver_patron(request):
@@ -72,3 +76,61 @@ def sign_out(request):
     del request.session['user_data']
     return redirect('login')
 
+#image upload
+def movie_image_upload(request):
+    if request.method == 'POST' and 'movie_image' in request.FILES:
+        form = MovieImageUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return HttpResponse("Movie image uploaded successfully!")
+    else:
+        form = MovieImageUploadForm()
+
+    return render(request, 'upload_image.html', {'form': form})
+
+def user_profile_image_upload(request):
+    if request.method == 'POST' and 'profile_picture' in request.FILES:
+        form = UserProfileImageUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('home-patron')  # Redirect to the patron home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = UserProfileImageUploadForm()
+    return render(request, 'moviesite/home_patron.html', {'form': form})
+
+# create a collection
+def add_collection(request):
+    if request.method == 'POST':
+        form = CollectionForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('home-librarian')  # Redirect to the librarian home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = CollectionForm()
+    return render(request, 'moviesite/add_collection.html', {'form': form})
+
+# create a movie
+def add_movie(request):
+    if request.method == 'POST':
+        form = MovieForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('home-librarian')  # Redirect to the librarian home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = MovieForm()
+    return render(request, 'moviesite/add_movie.html', {'form': form})
+
+
+# index can render collections_homepage via button (in index.html)
+# all pages should render collections_homepage via navbar (home_navbar.html, librarian_navbar.html, patron_navbar.html)
+def collections_homepage(request):
+    return render(request, 'moviesite/collections_homepage.html')

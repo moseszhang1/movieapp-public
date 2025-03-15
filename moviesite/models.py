@@ -1,19 +1,41 @@
 from django.db import models
 from django.utils import timezone
 
+
+class Collection(models.Model):
+    PUBLIC = 'public'
+    PRIVATE = 'private'
+    
+    VISIBILITY_CHOICES = [
+        (PUBLIC, 'Public'),
+        (PRIVATE, 'Private'),
+    ]
+
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    genre = models.CharField(max_length=100)
+    visibility = models.CharField(  
+        max_length=10,  # Add max_length
+        choices=VISIBILITY_CHOICES,
+        default=PUBLIC,
+    )
+    users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
+
+    def __str__(self):
+        return self.title
+
 class Movie(models.Model):
     title = models.CharField(max_length=100)
     movie_id = models.AutoField(primary_key=True) #primary key 
     status = models.CharField(max_length=100)
     location = models.CharField(max_length=100)
     plot_description = models.TextField()
-    image = models.ImageField(upload_to='images/') #change this when we use AWS S3
-    genre = models.CharField(max_length=100) #collection identifier
+    image = models.ImageField(upload_to='images/movies/')  #stores movie images in a 'movies' folder in S3
     rating = models.DecimalField(max_digits=3, decimal_places=2)
     year_released = models.IntegerField()
     runtime = models.IntegerField()
     comments = models.TextField(null=True, blank=True)
-    collections = models.ManyToManyField('Collection', related_name='movies')
+    genres = models.ManyToManyField(Collection, related_name="movie_to_genre")
 
     def __str__(self):
         return self.title
@@ -21,6 +43,7 @@ class Movie(models.Model):
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
    last_name = models.CharField(max_length=100)
+   profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
 
    def __str__(self):
        return self.first_name + " " + self.last_name
@@ -48,25 +71,3 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.rating})"
-
-class Collection(models.Model):
-    PUBLIC = 'public'
-    PRIVATE = 'private'
-    
-    VISIBILITY_CHOICES = [
-        (PUBLIC, 'Public'),
-        (PRIVATE, 'Private'),
-    ]
-
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    genre = models.CharField(max_length=100)
-    visibility = models.CharField(  
-        max_length=10,  # Add max_length
-        choices=VISIBILITY_CHOICES,
-        default=PUBLIC,
-    )
-    users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
-
-    def __str__(self):
-        return self.title

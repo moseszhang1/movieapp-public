@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>Movie Site</title>
     <script src="https://accounts.google.com/gsi/client" async></script>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -14,12 +15,26 @@
         height: 100vh;
         margin: 0;
       }
-      .container {
-        background-color: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        text-align: center;
+      .card:hover {
+            transform: translateY(-5px);
+        }
+      .card-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 2rem;
+      }
+      .card {
+        width: 24rem;
+        border: none;
+        border-radius: 15px;
+        background: white;
+        transition: transform 0.2s ease-in-out;
+        opacity: 0.75;
+      }
+      .card-body {
+          padding: 2.5rem;
       }
       img {
         border-radius: 50%;
@@ -42,14 +57,19 @@
       }
       .g_id_signin {
         margin-top: 20px;
+        justify-content: center;
+        align-items: center;
+        display: flex;
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <div>
-        <p>Hello patron 🙂</p>
-        <p>Click below to sign in with Google</p>
+    {% include 'moviesite/home_navbar.html' %}
+      <div class="card-container">
+        <div class="card shadow-lg">
+            <div class="card-body text-center">
+              <p>hi patron 🙂</p>
+              <p>click below to sign in with Google</p>
         <div
           id="g_id_onload"
           data-client_id="801964082583-e04tma4r86r9o58mb6pg7n8frtk8ocgm.apps.googleusercontent.com"
@@ -70,7 +90,12 @@
         ></div>
       </div>
     </div>
-
+  </div>
+</div>
+</div>
+</div>
+{% include 'moviesite/footer.html' %}
+</div>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         var gIdOnloadDiv = document.getElementById("g_id_onload");

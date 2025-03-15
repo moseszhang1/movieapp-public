@@ -47,14 +47,14 @@ jobs:
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
-      - name: Set up database URL
-        run: echo "DATABASE_URL=${{ secrets.DATABASE_URL}}" >> $GITHUB_ENV
+    #   - name: Set up database URL
+    #     run: echo "DATABASE_URL=${{ secrets.DATABASE_URL}}" >> $GITHUB_ENV
 
-      - name: Create postgres role for test database
-        run: |
-            sudo apt-get install -y postgresql-client
-            export PGPASSWORD="${{ secrets.PASS }}"
-            psql -h ${{secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE ROLE postgres WITH SUPERUSER LOGIN PASSWORD '${{ secrets.PASS }}';"
+    #   - name: Create postgres role for test database
+    #     run: |
+    #         sudo apt-get install -y postgresql-client
+    #         export PGPASSWORD="${{ secrets.PASS }}"
+    #         psql -h ${{secrets.HOST}} -U u7d1je3p34o06n -d dfehgc2fm8o8bl -c "CREATE ROLE postgres WITH SUPERUSER LOGIN PASSWORD '${{ secrets.PASS }}';"
      
       - name: Run Tests
         run: python manage.py test

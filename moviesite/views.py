@@ -88,14 +88,32 @@ def movie_image_upload(request):
 
     return render(request, 'upload_image.html', {'form': form})
 
+# def user_profile_image_upload(request):
+#     if request.method == 'POST' and 'profile_picture' in request.FILES:
+#         form = UserProfileImageUploadForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('home-patron')  # Redirect to the patron home page
+#         else:
+#             # If form is invalid, you can log errors or return them for debugging
+#             return HttpResponse("Form is invalid: " + str(form.errors))
+#     else:
+#         form = UserProfileImageUploadForm()
+#     return render(request, 'moviesite/home_patron.html', {'form': form})
+
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
-        form = UserProfileImageUploadForm(request.POST, request.FILES)
+        form = UserProfileImageUploadForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
-            form.save()
+            user = request.user  # Get the logged-in user
+            user.profile_picture = form.cleaned_data['profile_picture']
+            user.save()
+
+            # Update session data
+            request.session['user_data']['profile_picture'] = user.profile_picture.url
+
             return redirect('home-patron')  # Redirect to the patron home page
         else:
-            # If form is invalid, you can log errors or return them for debugging
             return HttpResponse("Form is invalid: " + str(form.errors))
     else:
         form = UserProfileImageUploadForm()

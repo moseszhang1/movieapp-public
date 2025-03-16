@@ -47,6 +47,12 @@ class User(models.Model):
 
    def __str__(self):
        return self.first_name + " " + self.last_name
+
+   @property
+   def profile_picture_url(self):
+       if self.profile_picture:
+           return self.profile_picture.url
+       return None  # Return None if no profile picture
    
 class Rental(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)

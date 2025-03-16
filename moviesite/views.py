@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.template import loader
@@ -6,6 +7,7 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
 from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm
+from django.http import JsonResponse
 
 
 def index(request):
@@ -88,17 +90,40 @@ def movie_image_upload(request):
 
     return render(request, 'upload_image.html', {'form': form})
 
+# def user_profile_image_upload(request):
+#     if request.method == 'POST' and 'profile_picture' in request.FILES:
+#         form = UserProfileImageUploadForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('home-patron')  # Redirect to the patron home page
+#         else:
+#             # If form is invalid, you can log errors or return them for debugging
+#             return HttpResponse("Form is invalid: " + str(form.errors))
+#     else:
+#         form = UserProfileImageUploadForm()
+#     return render(request, 'moviesite/home_patron.html', {'form': form})
+
+
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
         form = UserProfileImageUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            return redirect('home-patron')  # Redirect to the patron home page
+            #save the form
+            user = form.save()
+
+            #get the image URL from S3
+            s3_url = user.profile_picture.url  # This gives you the URL of the uploaded image
+
+            #store the URL in the session for later use
+            request.session['profile_picture_url'] = s3_url
+
+            #redirect to the patron home page
+            return redirect('home-patron')
         else:
-            # If form is invalid, you can log errors or return them for debugging
             return HttpResponse("Form is invalid: " + str(form.errors))
     else:
         form = UserProfileImageUploadForm()
+
     return render(request, 'moviesite/home_patron.html', {'form': form})
 
 # create a collection

@@ -5,8 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8a13fd1c-26d0-41e7-a5c9-bb7f46c1cd5e" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/moviesite/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/moviesite/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/moviesite/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/moviesite/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

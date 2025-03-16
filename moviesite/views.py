@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.template import loader
@@ -101,6 +102,7 @@ def movie_image_upload(request):
 #         form = UserProfileImageUploadForm()
 #     return render(request, 'moviesite/home_patron.html', {'form': form})
 
+@login_required
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
         form = UserProfileImageUploadForm(request.POST, request.FILES, instance=request.user)

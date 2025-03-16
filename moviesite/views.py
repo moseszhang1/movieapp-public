@@ -102,7 +102,7 @@ def movie_image_upload(request):
 #         form = UserProfileImageUploadForm()
 #     return render(request, 'moviesite/home_patron.html', {'form': form})
 
-@login_required
+@login_required(login_url='login-patron/')
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
         form = UserProfileImageUploadForm(request.POST, request.FILES, instance=request.user)

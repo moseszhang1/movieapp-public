@@ -6,6 +6,8 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
 from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm
+from django.conf import settings
+import boto3
 
 
 def index(request):
@@ -88,18 +90,46 @@ def movie_image_upload(request):
 
     return render(request, 'upload_image.html', {'form': form})
 
+# def user_profile_image_upload(request):
+#     if request.method == 'POST' and 'profile_picture' in request.FILES:
+#         form = UserProfileImageUploadForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('home-patron')  # Redirect to the patron home page
+#         else:
+#             # If form is invalid, you can log errors or return them for debugging
+#             return HttpResponse("Form is invalid: " + str(form.errors))
+#     else:
+#         form = UserProfileImageUploadForm()
+#     return render(request, 'moviesite/home_patron.html', {'form': form})
+
 def user_profile_image_upload(request):
-    if request.method == 'POST' and 'profile_picture' in request.FILES:
+    if request.method == 'POST' and request.FILES.get('profile_picture'):
         form = UserProfileImageUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            return redirect('home-patron')  # Redirect to the patron home page
-        else:
-            # If form is invalid, you can log errors or return them for debugging
-            return HttpResponse("Form is invalid: " + str(form.errors))
-    else:
-        form = UserProfileImageUploadForm()
-    return render(request, 'moviesite/home_patron.html', {'form': form})
+            user = request.user  # Assuming authenticated user
+            profile_picture = request.FILES['profile_picture']
+
+            # Upload image to S3 (if not already handled)
+            s3 = boto3.client('s3')
+            bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+            file_name = f"profile_pictures/{user.id}_{profile_picture.name}"
+            s3.upload_fileobj(profile_picture, bucket_name, file_name, ExtraArgs={'ACL': 'public-read'})
+
+            # Get the uploaded image URL
+            profile_picture_url = f"https://{bucket_name}.s3.amazonaws.com/{file_name}"
+
+            # Update user profile picture
+            user.profile_picture = profile_picture_url
+            user.save()
+
+            # Update session data to reflect new profile picture
+            request.session['user_data']['profile_picture'] = profile_picture_url
+            request.session.modified = True  # Ensure session updates
+
+            return redirect('home-patron')  # Redirect to refresh page
+
+    return redirect('home-patron')
 
 # create a collection
 def add_collection(request):

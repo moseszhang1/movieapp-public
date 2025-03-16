@@ -53,6 +53,7 @@
   </head>
 
   <body>
+    {% include 'moviesite/librarian_navbar.html' %}
     <div class="container">
       {% if request.session.user_data %}
       <div>
@@ -60,7 +61,9 @@
         <p>You are a librarian.</p>
         <p>Your email is {{ request.session.user_data.email }}</p>
         <img src="{{ request.session.user_data.picture }}" alt="User picture" />
-        <p>Click here to <a href="/sign-out">Sign out</a></p>
+        <p>Click here to <a href="/sign-out">Sign out.</a></p>
+        <p>Click here to <a href="/add-collection"> add a collection.</a></p>
+        <p>Click here to add movies to a collection. (this doesn't work yet)</a></p>
       </div>
       {% else %}
       <div>
@@ -69,5 +72,6 @@
       </div>
       {% endif %}
     </div>
+    {% include 'moviesite/footer.html' %}
   </body>
 </html>

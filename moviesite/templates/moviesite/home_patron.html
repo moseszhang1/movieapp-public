@@ -69,6 +69,7 @@
   </head>
 
   <body>
+    {% include 'moviesite/patron_navbar.html' %}
     <div class="container">
       {% if request.session.user_data %}
       <div>
@@ -95,5 +96,6 @@
       </div>
       {% endif %}
     </div>
+    {% include 'moviesite/footer.html' %}
   </body>
 </html>

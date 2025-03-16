@@ -13,7 +13,8 @@
         }
         
         .login-title {
-            color: #2d5a3d;
+            /* color: #2d5a3d; */
+            color: white; 
             font-size: 24px;
             margin-bottom: 30px;
         }
@@ -49,11 +50,12 @@
     </style>
 </head>
 <body>
+    {% include 'moviesite/home_navbar.html' %}
     <div class="main-content">
         <div class="login-container">
             <h1 class="login-title">Select Login Type</h1>
-            <a href="/login-patron" class="login-button">Log in as Patron</a>
-            <a href="/login-librarian" class="login-button">Log in as Librarian</a>
+            <a href="/login-patron" class="login-button">log in as patron</a>
+            <a href="/login-librarian" class="login-button">log in as librarian</a>
         </div>
     </div>
 </body>

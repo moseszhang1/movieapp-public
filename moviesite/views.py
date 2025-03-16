@@ -117,8 +117,8 @@ def add_collection(request):
 
 # create a movie
 def add_movie(request):
-    if request.method == 'POST':
-        form = MovieForm(request.POST)
+    if request.method == 'POST' and 'image' in request.FILES:
+        form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             return redirect('home-librarian')  # Redirect to the librarian home page

@@ -108,48 +108,23 @@ def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
         form = UserProfileImageUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            # Save the form (this stores the image in S3 via the model's save method)
+            #save the form
             user = form.save()
 
-            # Get the image URL from S3 (assuming the image is saved via the 'profile_picture' field)
+            #get the image URL from S3
             s3_url = user.profile_picture.url  # This gives you the URL of the uploaded image
 
-            # Store the URL in the session for later use
+            #store the URL in the session for later use
             request.session['profile_picture_url'] = s3_url
 
-            # Redirect to the patron home page
+            #redirect to the patron home page
             return redirect('home-patron')
         else:
-            # If form is invalid, you can log errors or return them for debugging
             return HttpResponse("Form is invalid: " + str(form.errors))
     else:
         form = UserProfileImageUploadForm()
 
     return render(request, 'moviesite/home_patron.html', {'form': form})
-
-# @login_required(login_url='/login-patron/')
-# def user_profile_image_upload(request):
-#     if request.method == 'POST' and 'profile_picture' in request.FILES:
-#         form = UserProfileImageUploadForm(request.POST, request.FILES, instance=request.user)
-#         if form.is_valid():
-#             user = request.user  # Get the logged-in user
-#             user.profile_picture = form.cleaned_data['profile_picture']
-#             user.save()
-#
-#             # Update session data
-#             request.session['user_data']['profile_picture'] = user.profile_picture.url
-#
-#             return redirect('home-patron')  # Redirect to the patron home page
-#         else:
-#             return HttpResponse("Form is invalid: " + str(form.errors))
-#     else:
-#         form = UserProfileImageUploadForm()
-#     return render(request, 'moviesite/home_patron.html', {'form': form})
-#
-# def user_profile_image_upload(request):
-#     if request.method == 'POST':
-#         image_url = request.POST.get('image_url')  # Get the S3 URL from the request
-#         return JsonResponse({"image_url": image_url})  # Return the URL to the frontend
 
 # create a collection
 def add_collection(request):

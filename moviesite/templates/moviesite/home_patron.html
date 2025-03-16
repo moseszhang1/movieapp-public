@@ -76,7 +76,7 @@
         <p>Hi {{ request.session.user_data.given_name }} 🙂</p>
         <p>You are a patron.</p>
         <p>Your email is {{ request.session.user_data.email }}</p>
-        <!-- Display the user's profile picture from session if available -->
+        <!-- display the user's profile picture from session if available -->
         {% if request.session.profile_picture_url %}
           <img src="{{ request.session.profile_picture_url }}" alt="User picture" />
         {% else %}

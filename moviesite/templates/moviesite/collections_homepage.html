@@ -7,30 +7,33 @@
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
     <style>
         .collections-container {
-            position: relative;
             width: 100%;
-            max-width: 24rem;
+            max-width: 80rem;
+            margin: auto;
+            padding: 2rem;
         }
         .collections-title {
             font-size: 2rem;
             margin-bottom: 1.5rem;
-            front-weight: bold;
+            font-weight: bold;
         }
-
-        .movie-row {
+        .movies-row {
             display: flex;
             flex-wrap: wrap;
             gap: 1.5rem;
         }
         .movie-card {
-            position relative;
-            width 16 rem;
-            board-radius: 1rem;
+            position: relative;
+            width: 16rem;
+            border-radius: 1rem;
             overflow: hidden;
             transition: transform 0.2s ease-in-out;
+            background: #f4f4f4;
+            padding: 1rem;
+            text-align: center;
         }
         .movie-img {
-            width: 100%%;
+            width: 100%;
             height: auto;
             border-radius: 1rem;
         }
@@ -39,23 +42,20 @@
         }
         .movie-title {
             font-size: 1.2rem;
-            margin-top: 2.5rem;
+            margin-top: 1rem;
         }
-
         .rating-badge {
             position: absolute;
             top: 0.5rem;
             right: 0.5rem;
             background: rgba(0, 0, 0, 0.7);
-            color:'#F4F4F9';
+            color: #fff;
             padding: 0.3rem 0.6rem;
             border-radius: 0.5rem;
             font-size: 1rem;
         }
-        
     </style>
 </head>
-
 <body>
     {% include 'moviesite/home_navbar.html' %}
     <div class="collections-container">

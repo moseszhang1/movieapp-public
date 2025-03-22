@@ -8,7 +8,7 @@ from google.auth.transport import requests
 import os
 from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm
 from django.http import JsonResponse
-
+from .models import Collection
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -158,4 +158,5 @@ def add_movie(request):
 # index can render collections_homepage via button (in index.html)
 # all pages should render collections_homepage via navbar (home_navbar.html, librarian_navbar.html, patron_navbar.html)
 def collections_homepage(request):
-    return render(request, 'moviesite/collections_homepage.html')
+    collections = Collection.objects.prefetch_related("movie_to_genre").all()
+    return render(request, 'moviesite/collections_homepage.html', {'collections': collections})

@@ -60,20 +60,24 @@
     {% include 'moviesite/home_navbar.html' %}
     <div class="collections-container">
         {% for collection in collections %}
-
-            <div class="colletions-title">
+            <div class="collections-title">{{ collection.title }}</div>
             <div class="movies-row">
-                {% for movie in movies %}
+                {% for movie in collection.movie_to_genre.all %}
                     <div class="movie-card">
-                        <div class="movie-title">{{ movie.title }} </div>
-                        <div class="rating-badge">{{ movie.rating }} </div>
+                        <div class="movie-title">{{ movie.title }}</div>
+                        <div class="rating-badge">{{ movie.rating }}</div>
+                        {% if movie.image and movie.image.url %}
+                            <img src="{{ movie.image.url }}" alt="{{ movie.title }}">
+                        {% else %}
+                            <p>No image available</p>
+                        {% endif %}
                     </div>
-                {% endfor %}
+                {% endfor %}            
             </div>
-            </div>
+        {% empty %}
+            <p>No collections available.</p>
         {% endfor %}
     </div>
-
     {% include 'moviesite/footer.html' %}
 </body>
 </html>

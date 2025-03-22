@@ -1,3 +1,4 @@
+<!-- home_navbar.html -->
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +16,10 @@
             <div class="navbar-expand" id="navbarColor01">
                 <ul class="navbar-nav me-auto">
                     <a class="nav-link active" style="padding-right: 3em;" href="/collections-homepage">Movies</a>
-                    <a class="nav-link" style="padding-right: 3em;">Search</a>
+                    <form method="get" action="{% url 'collections-homepage' %}" class="d-flex mb-4" style="padding-right: 3em;">
+                        <input type="text" name="query" class="form-control" placeholder="Search movies..." value="{{ request.GET.query }}">
+                        <button type="submit" class="btn btn-outline-light ms-2">Search</button>
+                    </form>
                 </ul>
             </div>
             <div class="d-flex">

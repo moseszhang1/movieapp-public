@@ -168,6 +168,9 @@ def collections_homepage(request):
     else:
         collections = Collection.objects.prefetch_related("movie_to_genre").all()
 
+    for collection in collections:
+        collection.movies = collection.movie_to_genre.filter(title__icontains=query) if query else collection.movie_to_genre.all()
+
     return render(request, 'moviesite/collections_homepage.html', {
         'collections': collections,
         'form': form

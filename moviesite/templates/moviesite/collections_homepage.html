@@ -62,7 +62,7 @@
         {% for collection in collections %}
             <div class="collections-title">{{ collection.title }}</div>
             <div class="movies-row">
-                {% for movie in collection.movie_to_genre.all %}
+                {% for movie in collection.movies %}
                     <div class="movie-card">
                         <div class="movie-title">{{ movie.title }}</div>
                         <div class="rating-badge">{{ movie.rating }}</div>

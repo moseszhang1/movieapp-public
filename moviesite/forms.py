@@ -32,3 +32,6 @@ class MovieForm(forms.ModelForm):
             'comments', 
             'genres'
         ]
+
+class SearchForm(forms.Form):
+    query = forms.CharField(label='Search', max_length=100, required=False)

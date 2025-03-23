@@ -6,9 +6,9 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm
-from django.http import JsonResponse
-
+from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm, SearchForm
+from django.shortcuts import render
+from .models import Collection, Movie, Collection
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -158,4 +158,20 @@ def add_movie(request):
 # index can render collections_homepage via button (in index.html)
 # all pages should render collections_homepage via navbar (home_navbar.html, librarian_navbar.html, patron_navbar.html)
 def collections_homepage(request):
-    return render(request, 'moviesite/collections_homepage.html')
+    form = SearchForm(request.GET)
+    query = request.GET.get('query', '')
+
+    if query:
+        collections = Collection.objects.prefetch_related("movie_to_genre").filter(
+            movie_to_genre__title__icontains=query
+        ).distinct()
+    else:
+        collections = Collection.objects.prefetch_related("movie_to_genre").all()
+
+    for collection in collections:
+        collection.movies = collection.movie_to_genre.filter(title__icontains=query) if query else collection.movie_to_genre.all()
+
+    return render(request, 'moviesite/collections_homepage.html', {
+        'collections': collections,
+        'form': form
+    })

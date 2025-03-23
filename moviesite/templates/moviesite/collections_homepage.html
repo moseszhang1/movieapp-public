@@ -7,30 +7,36 @@
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
     <style>
         .collections-container {
-            position: relative;
             width: 100%;
-            max-width: 24rem;
+            max-width: 80rem;
+            margin: auto;
+            padding: 2rem;
+            padding-top: 8rem;  /* Fixes navbar hiding start of homepage */
         }
         .collections-title {
             font-size: 2rem;
             margin-bottom: 1.5rem;
-            front-weight: bold;
+            font-weight: bold;
+            color: white;
         }
-
-        .movie-row {
+        .movies-row {
             display: flex;
             flex-wrap: wrap;
             gap: 1.5rem;
         }
         .movie-card {
-            position relative;
-            width 16 rem;
-            board-radius: 1rem;
+            position: relative;
+            width: 16rem;
+            border-radius: 1rem;
             overflow: hidden;
             transition: transform 0.2s ease-in-out;
+            background: black;
+            padding: 1rem;
+            text-align: center;
+            color: white;
         }
         .movie-img {
-            width: 100%%;
+            width: 100%;
             height: auto;
             border-radius: 1rem;
         }
@@ -39,41 +45,42 @@
         }
         .movie-title {
             font-size: 1.2rem;
-            margin-top: 2.5rem;
+            margin-top: 1rem;
         }
-
         .rating-badge {
             position: absolute;
             top: 0.5rem;
             right: 0.5rem;
             background: rgba(0, 0, 0, 0.7);
-            color:'#F4F4F9';
+            color: #fff;
             padding: 0.3rem 0.6rem;
             border-radius: 0.5rem;
             font-size: 1rem;
         }
-        
     </style>
 </head>
-
 <body>
     {% include 'moviesite/home_navbar.html' %}
     <div class="collections-container">
         {% for collection in collections %}
-
-            <div class="colletions-title">
+            <div class="collections-title">{{ collection.title }}</div>
             <div class="movies-row">
-                {% for movie in movies %}
+                {% for movie in collection.movies %}
                     <div class="movie-card">
-                        <div class="movie-title">{{ movie.title }} </div>
-                        <div class="rating-badge">{{ movie.rating }} </div>
+                        <div class="movie-title">{{ movie.title }}</div>
+                        <div class="rating-badge">{{ movie.rating }}</div>
+                        {% if movie.image and movie.image.url %}
+                            <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
+                        {% else %}
+                            <p>No image available</p>
+                        {% endif %}
                     </div>
-                {% endfor %}
+                {% endfor %}            
             </div>
-            </div>
+        {% empty %}
+            <p>No collections available.</p>
         {% endfor %}
     </div>
-
     {% include 'moviesite/footer.html' %}
 </body>
 </html>

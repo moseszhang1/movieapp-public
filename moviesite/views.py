@@ -32,6 +32,10 @@ def home_librarian(request):
 def add_collection(request):
     return render(request, 'moviesite/add-collection.html')
 
+def view_movie(request, id):
+    movie = Movie.objects.get(movie_id=id)
+    return render(request, 'moviesite/movie_details.html', {'movie': movie})
+
 @csrf_exempt
 def auth_receiver_patron(request):
     """

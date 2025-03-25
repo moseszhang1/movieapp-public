@@ -66,7 +66,7 @@
             <div class="collections-title">{{ collection.title }}</div>
             <div class="movies-row">
                 {% for movie in collection.movies %}
-                <a href="{% url 'moviesite:movie_details' movie.id %}">
+                <a href="{% url 'movie-detail' movie.movie_id %}">
                     <div class="movie-card">
                         <div class="movie-title">{{ movie.title }}</div>
                         <div class="rating-badge">{{ movie.rating }}</div>

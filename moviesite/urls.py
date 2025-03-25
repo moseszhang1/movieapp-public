@@ -29,10 +29,9 @@ urlpatterns = [
     # this page can be seen by both users and non-users
     # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
-
-    
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection', views.add_collection, name='add-collection'),
     path('add-movie', views.add_movie, name='add-movie'),
+    path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

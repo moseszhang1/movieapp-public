@@ -45,15 +45,8 @@ if not GOOGLE_OAUTH_CLIENT_ID:
 SECURE_REFERRER_POLICY = 'no-referrer-when-downgrade'
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
-
-def enable_sqlite_foreign_keys():
-    if connection.vendor == 'sqlite':
-        with connection.cursor() as cursor:
-            cursor.execute('PRAGMA foreign_keys = ON;')
-
-enable_sqlite_foreign_keys()
-
 if os.getenv("GITHUB_ACTIONS"):
+    print("1")
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -61,10 +54,12 @@ if os.getenv("GITHUB_ACTIONS"):
         }
     }
 elif os.getenv("DATABASE_URL"):
+    print("2")
     DATABASES = {
         'default': dj_database_url.config(conn_max_age=600, ssl_require=True)  
     }
 else:
+    print("3")
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',

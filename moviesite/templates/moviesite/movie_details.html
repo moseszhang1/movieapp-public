@@ -7,8 +7,8 @@
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
 
     <style>
-        body {
-            background-color: #121212;
+        body::before {
+            background-color: #2b2b2e;
             color: white;
             font-family: Arial, sans-serif;
             margin: 0;
@@ -16,6 +16,9 @@
         }
 
         .movie-container {
+            background: #2b2b2e;
+            display: flex;
+            align-items: flex-start;
             width: 100%;
             max-width: 80rem;
             margin: auto;
@@ -24,9 +27,11 @@
         }
 
         .movie-img {
-            width: 100%;
+            width: 30%;
+            max-width: 300px;
             height: auto;
             border-radius: 1rem;
+            flex-shrink: 0;
         }
 
         .movie_details {
@@ -93,7 +98,7 @@
         <!-- deets -->
         <div class="movie_details">
             <h1> {{movie.title}}</h1>
-            <p>{{movie.year_released}} | {{movie.runtime}} | {{movie.rating}}</p>
+            <p>{{movie.year_released}} | {{movie.runtime}} minutes </p>
             
             <!-- rating -->
             <div class="rating">

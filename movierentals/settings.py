@@ -44,15 +44,22 @@ if not GOOGLE_OAUTH_CLIENT_ID:
 SECURE_REFERRER_POLICY = 'no-referrer-when-downgrade'
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
-if os.getenv('DATABASE_URL'):
+if os.getenv("GITHUB_ACTIONS"):
     DATABASES = {
-        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)  # Use SSL for Heroku
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.path.join(os.getcwd(), 'test_db.sqlite3'),  
+        }
+    }
+elif os.getenv("DATABASE_URL"):
+    DATABASES = {
+        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)  
     }
 else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+            'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),  
         }
     }
 

@@ -14,22 +14,6 @@ jobs:
       matrix:
         python-version: [3.11]
 
-    # services:
-    #   postgres:
-    #     image: postgres:15
-    #     env:
-    #       POSTGRES_DB: dfehgc2fm8o8bl
-    #       POSTGRES_USER: u7d1je3p34o06n
-    #       POSTGRES_PASSWORD: ${{ secrets.PASS }}
-    #       POSTGRES_HOST_AUTH_METHOD: trust
-    #     ports:
-    #       - 5432:5432
-    #     options: >-
-    #       --health-cmd "pg_isready -U u7d1je3p34o06n -d dfehgc2fm8o8bl"
-    #       --health-interval 10s
-    #       --health-timeout 5s
-    #       --health-retries 5
-
     steps:
       - uses: actions/checkout@v4
 
@@ -46,9 +30,6 @@ jobs:
 
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
-
-      # - name: Set up database URL
-      #   run: echo "DATABASE_URL=${{ secrets.DATABASE_URL}}" >> $GITHUB_ENV
 
       - name: Run Migrations
         env:

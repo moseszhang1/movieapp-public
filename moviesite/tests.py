@@ -11,6 +11,13 @@ class BasicTests(SimpleTestCase):
         response = self.client.get('/')
         self.assertTemplateUsed(response, 'moviesite/index.html')
 
+class MovieModelTests(SimpleTestCase):
+    def create_basic_movie(self):
+        movie = Movie(
+            title="Inception",
+        )
+        self.assertEqual(movie.title, "Inception")
+
 
     
 

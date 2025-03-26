@@ -45,6 +45,14 @@ if not GOOGLE_OAUTH_CLIENT_ID:
 SECURE_REFERRER_POLICY = 'no-referrer-when-downgrade'
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
+
+def enable_sqlite_foreign_keys():
+    if connection.vendor == 'sqlite':
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA foreign_keys = ON;')
+
+enable_sqlite_foreign_keys()
+
 if os.getenv("GITHUB_ACTIONS"):
     DATABASES = {
         'default': {

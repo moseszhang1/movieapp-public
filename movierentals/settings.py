@@ -49,6 +49,9 @@ if os.getenv("GITHUB_ACTIONS"):
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': os.path.join(os.getcwd(), 'test_db.sqlite3'),  
+            'OPTIONS': {
+                'foreign_keys': 1,  
+            },
         }
     }
 elif os.getenv("DATABASE_URL"):
@@ -60,6 +63,9 @@ else:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),  
+            'OPTIONS': {
+                'foreign_keys': 1,  
+            },
         }
     }
 

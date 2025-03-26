@@ -1,4 +1,4 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from .models import Movie
 
 # Create your tests here.
@@ -11,8 +11,8 @@ class BasicTests(SimpleTestCase):
         response = self.client.get('/')
         self.assertTemplateUsed(response, 'moviesite/index.html')
 
-class MovieModelTests(SimpleTestCase):
-    def create_basic_movie(self):
+class MovieModelTests(TestCase):
+    def test_create_basic_movie(self):
         movie = Movie(
             title="Inception",
         )

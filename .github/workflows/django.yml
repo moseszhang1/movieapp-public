@@ -39,4 +39,5 @@ jobs:
       - name: Run Tests
         env:
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          DISABLE_DJANGO_HEROKU: "1"
         run: python manage.py test

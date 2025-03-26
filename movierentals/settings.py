@@ -63,9 +63,11 @@ else:
             'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),  
         }
     }
-    
+
 if "postgres" in DATABASES["default"]["ENGINE"]:
     django_heroku.settings(locals())
+
+print(f"Using database: {DATABASES['default']['ENGINE']}")
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

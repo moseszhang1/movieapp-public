@@ -1,29 +1,6 @@
 from django.db import models
 from django.utils import timezone
 
-
-class Collection(models.Model):
-    PUBLIC = 'public'
-    PRIVATE = 'private'
-    
-    VISIBILITY_CHOICES = [
-        (PUBLIC, 'Public'),
-        (PRIVATE, 'Private'),
-    ]
-
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    genre = models.CharField(max_length=100)
-    visibility = models.CharField(  
-        max_length=10,  # Add max_length
-        choices=VISIBILITY_CHOICES,
-        default=PUBLIC,
-    )
-    users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
-
-    def __str__(self):
-        return self.title
-
 class Movie(models.Model):
     title = models.CharField(max_length=100)
     movie_id = models.AutoField(primary_key=True) #primary key 
@@ -35,7 +12,33 @@ class Movie(models.Model):
     year_released = models.IntegerField()
     runtime = models.IntegerField()
     comments = models.TextField(null=True, blank=True)
-    genres = models.ManyToManyField(Collection, related_name="movie_to_genre")
+
+    def __str__(self):
+        return self.title
+    
+    
+class Collection(models.Model):
+    PUBLIC = 'public'
+    PRIVATE = 'private'
+    
+    VISIBILITY_CHOICES = [
+        (PUBLIC, 'Public'),
+        (PRIVATE, 'Private'),
+    ]
+
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    creator = models.CharField(
+        max_length=255, 
+        default='no_user',
+    )
+    visibility = models.CharField(  
+        max_length=10,  # Add max_length
+        choices=VISIBILITY_CHOICES,
+        default=PUBLIC,
+    )
+    users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
+    movies = models.ManyToManyField(Movie, related_name="collection_to_movies")
 
     def __str__(self):
         return self.title

@@ -70,12 +70,16 @@
             <div class="card-body text-center">
               <p>hi patron 🙂</p>
               <p>click below to sign in with Google</p>
+
+              
+        <!--replace the data-login_uri with http://localhost:8000/auth-receiver-patron/ for local development-->
+        <!--replace the data-login_uri with https://movierentals-23360a91dbb1.herokuapp.com/auth-receiver-patron/ for deployment-->
         <div
           id="g_id_onload"
           data-client_id="801964082583-e04tma4r86r9o58mb6pg7n8frtk8ocgm.apps.googleusercontent.com"
           data-context="signup"
           data-ux_mode="popup"
-          data-login_uri="https://movierentals-23360a91dbb1.herokuapp.com/auth-receiver-patron/"
+          data-login_uri="http://localhost:8000/auth-receiver-patron/"
           data-auto_prompt="false"
         ></div>
         <div

@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create a Collection</title>
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <!-- Include Select2 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
     <style>
         .card-container {
             display: flex;
@@ -63,7 +65,7 @@
                 <form method="POST">
                     {% csrf_token %}
                     <div class="form-group">
-                        <label for="id_title">Theme/Genre</label>
+                        <label for="id_title">Title</label>
                         {{ form.title }}
                     </div>
                     <br>
@@ -72,9 +74,9 @@
                         {{ form.description }}
                     </div>
                     <br>
-                    <div class="form-group">
-                        <label for="id_visibility">Visibility</label>
-                        {{ form.visibility }}
+                    <div class="mb-3">
+                        <label for="{{ form.movies.id_for_label }}" class="form-label">Movies</label>
+                        {{ form.movies }}
                     </div>
 
                     <button type="submit" class="btn-custom">Create Collection</button>
@@ -84,5 +86,19 @@
     </div>
 
     {% include 'moviesite/footer.html' %}
+
+    <!-- Include jQuery and Select2 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            // Initialize Select2 on the movie multiple select widget.
+            $("#id_movies").select2({
+            placeholder: "Search for movies",
+            allowClear: true,
+            width: '300px' // or use 'resolve' or a fixed width like '300px'
+        });
+        });
+    </script>
 </body>
 </html>

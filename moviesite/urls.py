@@ -30,7 +30,8 @@ urlpatterns = [
     # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
-    path('add-collection', views.add_collection, name='add-collection'),
+    path('add-collection-patron', views.add_collection_patron, name='add-collection-patron'),
+    path('add-collection-librarian', views.add_collection_librarian, name='add-collection-libraria'),
     path('add-movie', views.add_movie, name='add-movie'),
     path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
 

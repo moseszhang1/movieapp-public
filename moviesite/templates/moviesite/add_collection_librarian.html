@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create a Collection</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <!-- Include Select2 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .card {
+            width: 30rem;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            transition: transform 0.2s ease-in-out;
+            opacity: 0.75;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-body {
+            padding: 2.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-custom {
+            display: block;
+            background-color: #406E48;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 1rem;
+            margin-top: 1rem;
+            transition: background-color 0.2s ease;
+        }
+        .btn-custom:hover {
+            background-color: #355a3b;
+            color: white;
+        }
+        textarea { 
+            width: 100%; 
+            height: 5rem;
+            resize: vertical; 
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'moviesite/librarian_navbar.html' %}
+    
+    <div class="card-container">
+        <div class="card shadow-lg">
+            <div class="card-body">
+                <h3>Create a New Collection</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_title">Theme/Genre</label>
+                        {{ form.title }}
+                    </div>
+                    <br>
+                    <div class="form-group">
+                        <label for="id_description">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <br>
+                    <div class="form-group">
+                        <label for="id_visibility">Visibility</label>
+                        {{ form.visibility }}
+                    </div>
+                    <br>
+                    <div class="mb-3">
+                        <label for="{{ form.movies.id_for_label }}" class="form-label">Movies</label>
+                        {{ form.movies }}
+                    </div>
+
+                    <button type="submit" class="btn-custom">Create Collection</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% include 'moviesite/footer.html' %}
+    
+    <!-- Include jQuery and Select2 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            // Initialize Select2 on the movie multiple select widget.
+            $("#id_movies").select2({
+            placeholder: "Search for movies",
+            allowClear: true,
+            width: '300px' // or use 'resolve' or a fixed width like '300px'
+        });
+        });
+    </script>
+</body>
+</html>

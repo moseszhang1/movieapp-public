@@ -19,7 +19,6 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: password
           POSTGRES_HOST_AUTH_METHOD: trust
-          PGSSLMODE: require
         ports:
           - 5432:5432
         options: >-
@@ -44,7 +43,7 @@ jobs:
 
       - name: Set environment variables
         run: |
-          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=require" >> $GITHUB_ENV
+          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=require"> $GITHUB_ENV
           echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
       - name: Run migrations

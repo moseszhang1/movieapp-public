@@ -1,4 +1,4 @@
-name: Automated Tests
+name: tests
 
 on: 
   push:
@@ -7,21 +7,31 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-      issues: write
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: checkout repo
         uses: actions/checkout@v3
 
       - name: set up python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v3
         with:
           python-version: '3.11'
 
@@ -32,9 +42,16 @@ jobs:
 
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+      
+      - name: set up env variables
+        run: |
+          echo "DATABASE_URL=postgres://postgres://postgres:password@127.0.0.1:5432/postgres" >> $GITHUB_ENV
 
       - name: set up database
         run: python manage.py migrate
+
+      - name: collect static files
+        run: python manage.py collectstatic --noinput
 
       - name: run django tests
         run: python manage.py test

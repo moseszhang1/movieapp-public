@@ -43,9 +43,9 @@ jobs:
       - name: Set up Google OAuth Client ID
         run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
       
-      # - name: set up env variables
-      #   run: |
-      #     echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=disable" >> $GITHUB_ENV
+      - name: set up env variables
+        run: |
+          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=disable" >> $GITHUB_ENV
 
       - name: set up database
         run: python manage.py migrate

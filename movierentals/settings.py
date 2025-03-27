@@ -47,7 +47,10 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
 if os.getenv("DATABASE_URL"):
     DATABASES = {
-        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)  
+        'default': dj_database_url.config(
+            conn_max_age=600, 
+            ssl_require=os.getenv('ENVIRONMENT', 'development') == 'production'
+        )  
     }
 else:
     DATABASES = {

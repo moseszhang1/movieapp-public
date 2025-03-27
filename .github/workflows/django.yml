@@ -11,21 +11,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:13
-        env:
-          POSTGRES_DB: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -43,14 +28,26 @@ jobs:
 
       - name: Set environment variables
         run: |
-          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=require"> $GITHUB_ENV
+          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres?sslmode=disable" >> $GITHUB_ENV
           echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
-      - name: Run migrations
-        run: python manage.py migrate
-
-      - name: Collect static files
-        run: python manage.py collectstatic --noinput
-
-      - name: Run tests
+      - name: Run Django Tests
         run: python manage.py test
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Heroku CLI
+        run: |
+          curl https://cli-assets.heroku.com/install.sh | sh
+
+      - name: Deploy to Heroku
+        uses: akhileshns/heroku-deploy@v3.14.15
+        with:
+          heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
+          heroku_app_name: movierentals
+          heroku_email: mmk2yy@virginia.edu

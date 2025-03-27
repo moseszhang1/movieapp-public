@@ -19,6 +19,7 @@ class MovieModelTests(TestCase):
         self.assertEqual(movie.title, "Inception")
 
 
+
     
 
 

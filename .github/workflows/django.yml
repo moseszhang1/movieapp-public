@@ -45,7 +45,7 @@ jobs:
       
       - name: set up env variables
         run: |
-          echo "DATABASE_URL=postgres://postgres://postgres:password@127.0.0.1:5432/postgres" >> $GITHUB_ENV
+          echo "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/postgres" >> $GITHUB_ENV
 
       - name: set up database
         run: python manage.py migrate

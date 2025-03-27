@@ -35,7 +35,7 @@ jobs:
           source venv/bin/activate
           pip list
       - name: env variables
-        run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }} > $GITHUB_ENV"
+        run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
       - name: Run Django Tests
         run: |

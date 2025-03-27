@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render, redirect
+from django.http import HttpResponse, HttpResponseForbidden
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
@@ -205,4 +205,86 @@ def collections_homepage(request):
     return render(request, 'moviesite/collections_homepage.html', {
         'collections': collections,
         'form': form
+    })
+
+def edit_collection_patron(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    # If you store user email in session like request.session['user_data']['email'],
+    # and the Collection model's 'creator' is also stored as an email, 
+    # you can check if they match. For example:
+    current_user_email = request.session.get('user_data', {}).get('email', None)
+    if collection.creator != current_user_email:
+        # The user is not the creator, forbid access or redirect
+        return HttpResponseForbidden("You are not allowed to edit this collection.")
+    
+    if request.method == 'POST':
+        form = PatronCollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return redirect('patron-collections')  # or wherever you want to go
+    else:
+        form = PatronCollectionForm(instance=collection)
+    
+    return render(request, 'moviesite/edit_collection_patron.html', {'form': form, 'collection': collection})
+
+def delete_collection_patron(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    current_user_email = request.session.get('user_data', {}).get('email', None)
+    if collection.creator != current_user_email:
+        # The user is not the creator, forbid access or redirect
+        return HttpResponseForbidden("You are not allowed to delete this collection.")
+    
+    if request.method == 'POST':
+        collection.delete()
+        return redirect('patron-collections')  # or wherever you want to go
+    
+    return render(request, 'moviesite/delete_collection_patron.html', {'collection': collection})
+
+
+def edit_collection_librarian(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    if request.method == 'POST':
+        form = LibrarianCollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return redirect('librarian-collections')  # or wherever you want to go
+    else:
+        form = LibrarianCollectionForm(instance=collection)
+    
+    return render(request, 'moviesite/edit_collection_librarian.html', {'form': form, 'collection': collection})
+
+
+def delete_collection_librarian(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    if request.method == 'POST':
+        collection.delete()
+        return redirect('librarian-collections')  # or wherever you want to go
+    
+    return render(request, 'moviesite/delete_collection_librarian.html', {'collection': collection})
+
+def patron_collections(request):
+    # Retrieve the user email from session
+    user_email = request.session.get('user_data', {}).get('email', None)
+    
+    if not user_email:
+        # If there's no email in the session, the user isn't logged in
+        return HttpResponseForbidden("You must be logged in to view your collections.")
+    
+    # Get all collections created by this user
+    user_collections = Collection.objects.filter(creator=user_email)
+    
+    return render(request, 'moviesite/patron_collections.html', {
+        'user_collections': user_collections
+    })
+
+def librarian_collections(request):
+    
+    user_collections = Collection.objects.filter()
+    
+    return render(request, 'moviesite/librarian_collections.html', {
+        'user_collections': user_collections
     })

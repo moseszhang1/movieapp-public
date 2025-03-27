@@ -60,6 +60,7 @@ protobuf==4.25.5
 pyasn1==0.6.1
 pyasn1_modules==0.4.1
 pydantic==2.10.5
+psycopg2==2.9.6
 pydantic_core==2.27.2
 pyparsing==3.2.1
 python-dateutil==2.9.0.post0

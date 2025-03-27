@@ -26,16 +26,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       
-      - name: Install Heroku CLI
-        run: curl https://cli-assets.heroku.com/install.sh | sh
-      - name: install google
-        run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+      # - name: Install Heroku CLI
+      #   run: curl https://cli-assets.heroku.com/install.sh | sh
+      # - name: install google
+      #   run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
 
-      - name: Set environment variables from Heroku
-        run: 
-          echo "DATABASE_URL=$(heroku config:get DATABASE_URL --app movierentals)" >> $GITHUB_ENV
-        env:
-          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      # - name: Set environment variables from Heroku
+      #   run: 
+      #     echo "DATABASE_URL=$(heroku config:get DATABASE_URL --app movierentals)" >> $GITHUB_ENV
+      #   env:
+      #     HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
 
       - name: Run migrations
         run: python manage.py migrate

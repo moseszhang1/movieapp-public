@@ -16,25 +16,49 @@ jobs:
       id-token: write
       contents: read
       issues: write
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: dfehgc2fm8o8bl
+          POSTGRES_USER: u7d1je3p34o06n
+          POSTGRES_PASSWORD: ${{ secrets.PASS }}
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U u7d1je3p34o06n -d dfehgc2fm8o8bl"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
-      - name: checkout repo
+      - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: set up python
+      - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.11'
 
-      - name: install dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install dj-database-url psycopg2-binary
 
-      - name: Set up Google OAuth Client ID
-        run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+      - name: Set environment variables
+        run: |
+          echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> $GITHUB_ENV
+          echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+          echo "POSTGRES_DB=dfehgc2fm8o8bl" >> $GITHUB_ENV
+          echo "POSTGRES_USER=u7d1je3p34o06n" >> $GITHUB_ENV
+          echo "POSTGRES_PASSWORD=${{ secrets.PASS }}" >> $GITHUB_ENV
+          echo "DATABASE_URL=postgresql://u7d1je3p34o06n:${{ secrets.PASS }}@localhost:5432/dfehgc2fm8o8bl" >> $GITHUB_ENV
 
-      - name: set up database
+      - name: Set up database
         run: python manage.py migrate
 
-      - name: run django tests
+      - name: Run Django tests
         run: python manage.py test

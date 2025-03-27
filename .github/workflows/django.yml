@@ -1,40 +1,44 @@
-name: Automated Tests
+name: Django CI
 
-on: 
+on:
   push:
-    branches:
-      - '**'
+    branches: '**'
   pull_request:
-    branches:
-      - main
-  workflow_dispatch:
+    branches: ["main"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-      issues: write
-    steps:
-      - name: checkout repo
-        uses: actions/checkout@v3
+    strategy:
+      max-parallel: 4
+      matrix:
+        python-version: [3.11]
 
-      - name: set up python
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
 
-      - name: install dependencies
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          
+      - name: Set up environment variables
+        run: |
+          echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
+          echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> $GITHUB_ENV
+          
+      - name: Configure SQLite for GitHub Actions
+        run: |
+          echo "DATABASE_URL=sqlite:///${{ github.workspace }}/test_db.sqlite3" >> $GITHUB_ENV
 
-      - name: Set up Google OAuth Client ID
-        run: echo "GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" >> $GITHUB_ENV
-
-      - name: set up database
-        run: python manage.py migrate
-
-      - name: run django tests
-        run: python manage.py test
+      - name: Run Migrations and Tests
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          python manage.py migrate
+          python manage.py test

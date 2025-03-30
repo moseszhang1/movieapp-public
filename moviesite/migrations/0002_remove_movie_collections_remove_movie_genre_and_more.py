@@ -24,3 +24,10 @@ class Migration(migrations.Migration):
             field=models.ManyToManyField(related_name='movie_to_genre', to='moviesite.collection'),
         ),
     ]
+
+    def apply(self, project_state, schema_editor, collect_sql=False):
+        model_state = project_state.models['moviesite.Movie']
+        # Use pop with default value None to avoid KeyError
+        old_field = model_state.fields.pop('collections', None)
+        old_field = model_state.fields.pop('genre', None)
+        super().apply(project_state, schema_editor, collect_sql)

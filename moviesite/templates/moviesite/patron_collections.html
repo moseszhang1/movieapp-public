@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>My Collections</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+    {% include 'moviesite/patron_navbar.html' %}
+    
+    <div class="container mt-5">
+        <h2>My Collections</h2>
+        {% if user_collections %}
+            <br>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for collection in user_collections %}
+                    <tr>
+                        <td>{{ collection.title }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-primary btn-sm" href="{% url 'edit-collection-librarian' collection.pk %}">Edit</a>
+                            <a class="btn btn-danger btn-sm ms-2" href="{% url 'delete-collection-librarian' collection.pk %}">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <br>
+            <p>You have no collections yet.</p>
+        {% endif %}
+    </div>
+
+    {% include 'moviesite/footer.html' %}
+</body>
+</html>

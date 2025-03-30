@@ -30,8 +30,15 @@ urlpatterns = [
     # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
     path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
-    path('add-collection', views.add_collection, name='add-collection'),
+    path('add-collection-patron', views.add_collection_patron, name='add-collection-patron'),
+    path('add-collection-librarian', views.add_collection_librarian, name='add-collection-libraria'),
     path('add-movie', views.add_movie, name='add-movie'),
     path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
+    path('edit-collection-patron/<int:collection_id>/', views.edit_collection_patron, name='edit-collection-patron'),
+    path('delete-collection-patron/<int:collection_id>/', views.delete_collection_patron, name='delete-collection-patron'),
+    path('patron-collections/', views.patron_collections, name='patron-collections'),
+    path('edit-collection-librarian/<int:collection_id>/', views.edit_collection_librarian, name='edit-collection-librarian'),
+    path('delete-collection-librarian/<int:collection_id>/', views.delete_collection_librarian, name='delete-collection-librarian'),
+    path('librarian-collections/', views.librarian_collections, name='librarian-collections'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

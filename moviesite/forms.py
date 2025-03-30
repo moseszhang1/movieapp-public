@@ -12,10 +12,15 @@ class UserProfileImageUploadForm(forms.ModelForm):
         model = User
         fields = ['profile_picture']
 
-class CollectionForm(forms.ModelForm):
+class PatronCollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
-        fields = ['title', 'description', 'visibility']
+        fields = ['title', 'description', 'movies']
+        
+class LibrarianCollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['title', 'description', 'movies', 'visibility']
 
 class MovieForm(forms.ModelForm):
     class Meta:
@@ -29,8 +34,7 @@ class MovieForm(forms.ModelForm):
             'rating', 
             'year_released', 
             'runtime', 
-            'comments', 
-            'genres'
+            'comments'
         ]
 
 class SearchForm(forms.Form):

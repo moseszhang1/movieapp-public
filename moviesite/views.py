@@ -1,12 +1,12 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render, redirect
+from django.http import HttpResponse, HttpResponseForbidden
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, UserProfileImageUploadForm, CollectionForm, MovieForm, SearchForm
+from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm
 from django.shortcuts import render
 from .models import Collection, Movie, Collection
 
@@ -131,18 +131,42 @@ def user_profile_image_upload(request):
     return render(request, 'moviesite/home_patron.html', {'form': form})
 
 # create a collection
-def add_collection(request):
+def add_collection_patron(request):
+    user_data = request.session.get('user_data', {})
     if request.method == 'POST':
-        form = CollectionForm(request.POST)
+        form = PatronCollectionForm(request.POST)
         if form.is_valid():
-            form.save()
+            collection = form.save(commit=False)
+            collection.creator = user_data.get('email', 'anonymous@example.com')
+            collection.save()
+            # Must call save_m2m() after saving when using commit=False
+            form.save_m2m()
+            return redirect('home-patron')  # Redirect to the patron home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = PatronCollectionForm()
+    return render(request, 'moviesite/add_collection_patron.html', {'form': form})
+
+# create a collection
+def add_collection_librarian(request):
+    user_data = request.session.get('user_data', {})
+    if request.method == 'POST':
+        form = LibrarianCollectionForm(request.POST)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.creator = user_data['email']
+            collection.save()
+            # Must call save_m2m() after saving when using commit=False
+            form.save_m2m()
             return redirect('home-librarian')  # Redirect to the librarian home page
         else:
             # If form is invalid, you can log errors or return them for debugging
             return HttpResponse("Form is invalid: " + str(form.errors))
     else:
-        form = CollectionForm()
-    return render(request, 'moviesite/add_collection.html', {'form': form})
+        form = LibrarianCollectionForm()
+    return render(request, 'moviesite/add_collection_librarian.html', {'form': form})
 
 # create a movie
 def add_movie(request):
@@ -159,23 +183,108 @@ def add_movie(request):
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
 
-# index can render collections_homepage via button (in index.html)
-# all pages should render collections_homepage via navbar (home_navbar.html, librarian_navbar.html, patron_navbar.html)
 def collections_homepage(request):
     form = SearchForm(request.GET)
     query = request.GET.get('query', '')
 
+    # If there's a search query, filter by any Movie whose title contains the query
     if query:
-        collections = Collection.objects.prefetch_related("movie_to_genre").filter(
-            movie_to_genre__title__icontains=query
+        collections = Collection.objects.prefetch_related("movies").filter(
+            movies__title__icontains=query
         ).distinct()
     else:
-        collections = Collection.objects.prefetch_related("movie_to_genre").all()
+        collections = Collection.objects.prefetch_related("movies").all()
 
+    # Attach a *separate* attribute for the filtered movies
     for collection in collections:
-        collection.movies = collection.movie_to_genre.filter(title__icontains=query) if query else collection.movie_to_genre.all()
+        if query:
+            collection.filtered_movies = collection.movies.filter(title__icontains=query)
+        else:
+            collection.filtered_movies = collection.movies.all()
 
     return render(request, 'moviesite/collections_homepage.html', {
         'collections': collections,
         'form': form
+    })
+
+def edit_collection_patron(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    # If you store user email in session like request.session['user_data']['email'],
+    # and the Collection model's 'creator' is also stored as an email, 
+    # you can check if they match. For example:
+    current_user_email = request.session.get('user_data', {}).get('email', None)
+    if collection.creator != current_user_email:
+        # The user is not the creator, forbid access or redirect
+        return HttpResponseForbidden("You are not allowed to edit this collection.")
+    
+    if request.method == 'POST':
+        form = PatronCollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return redirect('patron-collections')  # or wherever you want to go
+    else:
+        form = PatronCollectionForm(instance=collection)
+    
+    return render(request, 'moviesite/edit_collection_patron.html', {'form': form, 'collection': collection})
+
+def delete_collection_patron(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    current_user_email = request.session.get('user_data', {}).get('email', None)
+    if collection.creator != current_user_email:
+        # The user is not the creator, forbid access or redirect
+        return HttpResponseForbidden("You are not allowed to delete this collection.")
+    
+    if request.method == 'POST':
+        collection.delete()
+        return redirect('patron-collections')  # or wherever you want to go
+    
+    return render(request, 'moviesite/delete_collection_patron.html', {'collection': collection})
+
+
+def edit_collection_librarian(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    if request.method == 'POST':
+        form = LibrarianCollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return redirect('librarian-collections')  # or wherever you want to go
+    else:
+        form = LibrarianCollectionForm(instance=collection)
+    
+    return render(request, 'moviesite/edit_collection_librarian.html', {'form': form, 'collection': collection})
+
+
+def delete_collection_librarian(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    
+    if request.method == 'POST':
+        collection.delete()
+        return redirect('librarian-collections')  # or wherever you want to go
+    
+    return render(request, 'moviesite/delete_collection_librarian.html', {'collection': collection})
+
+def patron_collections(request):
+    # Retrieve the user email from session
+    user_email = request.session.get('user_data', {}).get('email', None)
+    
+    if not user_email:
+        # If there's no email in the session, the user isn't logged in
+        return HttpResponseForbidden("You must be logged in to view your collections.")
+    
+    # Get all collections created by this user
+    user_collections = Collection.objects.filter(creator=user_email)
+    
+    return render(request, 'moviesite/patron_collections.html', {
+        'user_collections': user_collections
+    })
+
+def librarian_collections(request):
+    
+    user_collections = Collection.objects.filter()
+    
+    return render(request, 'moviesite/librarian_collections.html', {
+        'user_collections': user_collections
     })

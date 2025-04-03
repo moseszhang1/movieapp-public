@@ -48,6 +48,12 @@ class User(models.Model):
    last_name = models.CharField(max_length=100)
    profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
 
+   ROLE_CHOICES = [
+       ('patron', 'Patron'),
+       ('librarian', 'Librarian'),
+   ]
+   role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='patron')
+
    def __str__(self):
        return self.first_name + " " + self.last_name
 

@@ -87,6 +87,7 @@
     {% include 'moviesite/home_navbar.html' %} 
 
     <div class="movie-container">
+        <!-- movie poster -->
         <div class="movie-img">{{movie.movie_id}}
             {% if movie.image and movie.image.url %}
                 <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
@@ -94,19 +95,39 @@
                 <p>No image available</p>
             {% endif %}
         </div>
-
-        <!-- deets -->
+        <!-- movie title, year, runtime -->
         <div class="movie_details">
             <h1> {{movie.title}}</h1>
-            <p>{{movie.year_released}} | {{movie.runtime}} minutes </p>
+            <p>{{movie.year_released}} | {{movie.runtime}} minutes | {{movie.genre}}</p>
             
-        <!-- average rating -->
+        <!-- movie average rating -->
         <div class="rating">
             {{ movie.rating|floatformat:1 }} <span class="star">&#9733;</span>
         </div>
+            
+        <!-- movie description -->
+        <div class="description">
+            <p> {{movie.plot_description}} </p>
+        </div>
 
-        <!-- review form -->
-        {% if form %} <!-- only show form if user is logged in-->
+        <!-- movie status, location -->
+        <div class="specifics">
+            <p><span>Status:</span> {{ movie.status }}</p>
+            <p><span>Location:</span> {{ movie.location }}</p>
+        </div>  
+
+        <!-- movie rental comments -->
+        <div class="comments">{{ movie.comments }}</div>
+        
+        <!-- movie [rental] rent & [management] save, remove -->
+        <div class = "buttons">
+            <a href = "#" class="btn rent"> Rent </a>
+            <a href = "#" class="btn save"> Save </a>
+            <a href = "#" class="btn remove"> Remove </a>
+        </div>
+
+        <!-- movie review form -->
+        {% if form %}
             <form method="post" class="mt-3">
                 {% csrf_token %}
                 <div class="mb-2">
@@ -119,33 +140,12 @@
                 </div>
                 <button type="submit" class="btn btn-primary">Submit Review</button>
             </form>
-        {% elif existing_review %}
+        {% elif existing_review %} <!-- only show form if user did not review already-->
             <p style="color:white;">You already reviewed this movie.</p>
-        {% else %}
+        {% else %} <!-- only show form if user is logged in-->
             <p style="color:white;">Log in to leave a review.</p>
         {% endif %}
-            
-            <!-- description -->
-            <div class="description">
-                <p> {{movie.plot_description}} </p>
-            </div>
 
-            <!-- specifics -->
-            <div class="specifics">
-                <p><span>Genre:</span> {{ movie.genre }}</p>
-                <p><span>Status:</span> {{ movie.status }}</p>
-                <p><span>Location:</span> {{ movie.location }}</p>
-            </div>  
-
-            <!-- comments -->
-            <div class="comments">{{ movie.comments }}</div>
-        
-        <!-- buttons -->
-        <div class = "buttons">
-            <a href = "#" class="btn rent"> Rent </a>
-            <a href = "#" class="btn save"> Save </a>
-            <a href = "#" class="btn remove"> Remove </a>
-        </div>
     </div>
     {% include 'moviesite/footer.html' %}
 </body>

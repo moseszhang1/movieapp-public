@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,46 +7,88 @@
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
 
     <style>
-        body::before {
-            background-color: #2b2b2e;
+        body {
+            background-color: black;
             color: white;
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
         }
 
+        main {
+            padding-top: 6rem;   /* leave space below fixed header */
+            padding-bottom: 4rem; /* leave space above footer */
+            min-height: calc(100vh - 120px); /* ensures content fills screen */
+        }
+
         .movie-container {
-            background: #2b2b2e;
             display: flex;
             align-items: flex-start;
             width: 100%;
-            max-width: 80rem;
+            max-width: 90rem;
             margin: auto;
             padding: 2rem;
-            padding-top: 8rem;
+            gap: 2rem;
         }
 
         .movie-img {
-            width: 30%;
-            max-width: 300px;
-            height: auto;
+            width: 100%;
+            max-width: 500px;
             border-radius: 1rem;
             flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .title-left {
+            flex: 2;
+        }
+
+        .title-right {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .imdb-rating {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 0.5rem;
+        }
+
+        .description {
+            font-size: 15px;
+            margin: 1rem 0;
+            color: white;
         }
 
         .movie_details {
             flex-grow: 1;
         }
 
+        .movie_details h1,
+        .movie_details p,
+        .movie_details span {
+            color: white;
+        }
+
         .rating {
-            color: gold;
+            color: white;
             font-size: 22px;
         }
 
-        .description {
-            color: #bbb;
+        .specifics,
+        .comments,
+        .review-text {
             font-size: 14px;
-            margin-top: 10px;
+            color: white;
         }
 
         .specifics {
@@ -55,126 +97,164 @@
             line-height: 1.5;
         }
 
-        .comments {
-            color: #bbb;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
         .buttons {
             display: flex;
             gap: 10px;
             margin-top: 15px;
         }
 
-        .btn {
-            padding: 10px 15px;
-            border-radius: 5px;
-            font-size: 14px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
+        .buttons .btn {
+            font-weight: 500;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
         }
 
-        .rent { background-color: #007bff; color: white; }
-        .save { background-color:rgb(85, 153, 95); color: white; }
-        .remove { background-color:rgb(192, 9, 49); color: white; }
-    </style>
+        .buttons .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Reviews Section */
+        .review-section {
+            margin-top: 3rem;
+        }
+
+        .review-section h4 {
+            color: white;
+            border-bottom: 2px solid #555;
+            padding-bottom: 5px;
+        }
+
+        .review-card {
+            background-color: #1e1e1e;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .review-rating {
+            color: gold;
+        }
+
+        .review-text {
+            margin-top: 0.5rem;
+            color: white;
+        }
+    </style>    
 </head>
 
 <body>
-    <!-- navbar needs to be updated to change with login -->
-    {% include 'moviesite/home_navbar.html' %} 
+    {% include 'moviesite/home_navbar.html' %}
 
-    <div class="movie-container">
-        <!-- movie poster -->
-        <div class="movie-img">{{movie.movie_id}}
-            {% if movie.image and movie.image.url %}
-                <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
-            {% else %}
-                <p>No image available</p>
-            {% endif %}
-        </div>
-
-        <!-- movie title, year, runtime -->
-        <div class="movie_details">
-            <h1> {{movie.title}}</h1>
-            <p>{{movie.year_released}} | {{movie.runtime}} minutes</p>
-            <p>
-                {% with movie.collection_to_movies.all as collections %}
-                    {% if collections %}
-                        {% for c in collections %}
-                            {{ c.title }}{% if not forloop.last %}, {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                {% endwith %}
-            </p>
-            
-        <!-- Official rating -->
-        <div class="rating">
-            <strong>Official Rating:</strong> {{ movie.rating|floatformat:1 }} <span class="star">&#9733;</span>
-        </div>
-
-        <!-- User Average -->
-        {% if avg_user_rating %}
-            <div class="rating mt-2">
-                <strong>User Average:</strong> {{ avg_user_rating|floatformat:1 }} <span class="star">&#9733;</span>
+    <main>
+        <div class="movie-container">
+            <!-- movie poster -->
+            <div class="movie-img">
+                {% if movie.image and movie.image.url %}
+                    <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
+                {% else %}
+                    <p>No image available</p>
+                {% endif %}
             </div>
-        {% endif %}
 
-        <!-- movie status, location -->
-        <div class="specifics">
-            <p><span>Status:</span> {{ movie.status }}</p>
-            <p><span>Location:</span> {{ movie.location }}</p>
-        </div>  
-
-        <!-- movie rental comments -->
-        <div class="comments">{{ movie.comments }}</div>
-        
-        <!-- movie [rental] rent & [management] save, remove -->
-        <div class = "buttons">
-            <a href = "#" class="btn rent"> Rent </a>
-            <a href = "#" class="btn save"> Save </a>
-            <a href = "#" class="btn remove"> Remove </a>
-        </div>
-
-        <!-- movie review form -->
-        {% if form %}
-            <form method="post" class="mt-3">
-                {% csrf_token %}
-                <div class="mb-2">
-                    <label for="id_rating" style="color:white;">Your Rating (1-5):</label>
-                    {{ form.rating }}
-                </div>
-                <div class="mb-2">
-                    <label for="id_review" style="color:white;">Your Review:</label>
-                    {{ form.review }}
-                </div>
-                <button type="submit" class="btn btn-primary">Submit Review</button>
-            </form>
-        {% elif existing_review %} <!-- only show form if user did not review already-->
-            <p style="color:white;">You already reviewed this movie.</p>
-        {% else %} <!-- only show form if user is logged in-->
-            <p style="color:white;">Log in to leave a review.</p>
-        {% endif %}
-
-        <!-- moview reviews -->
-        <div class="mt-4">
-            <h5 style="color:white;">User Reviews</h5>
-            {% if user_reviews %}
-                {% for review in user_reviews %}
-                    <div style="color: #ccc; border-top: 1px solid #444; padding: 10px 0;">
-                        <strong>{{ review.user }}</strong>
-                        <span style="color: gold;">{{ review.rating }}/5 &#9733;</span>
-                        <p style="margin: 0;">{{ review.review }}</p>
+            <!-- movie details -->
+            <div class="movie_details">
+                
+                <div class="title-row">
+                    <div class="title-left">
+                        <h1>{{ movie.title }}</h1>
+                        <p>{{ movie.year_released }} | {{ movie.runtime }} minutes | 
+                            {% with movie.collection_to_movies.all as collections %}
+                                {% if collections %}
+                                    {% for c in collections %}
+                                        {{ c.title }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                        </p>
                     </div>
-                {% endfor %}
-            {% else %}
-                <p style="color: #bbb;">No reviews yet.</p>
-            {% endif %}
-        </div>
 
-    </div>
+                    <div class="title-right">
+                        {% if avg_user_rating %}
+                            <div class="rating text-end">
+                                <strong>{{ avg_user_rating|floatformat:1 }}</strong> <span class="star">&#9733;</span>
+                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{movie.rating}}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                {% if movie.plot_description %}
+                    <div class="description">
+                        {{ movie.plot_description }}
+                    </div>
+                {% endif %}
+
+                <!-- location & status -->
+                <div class="specifics">
+                    <p><strong>Status:</strong> {{ movie.status }}</p>
+                    <p><strong>Location:</strong> {{ movie.location }}</p>
+                </div>
+
+                <!-- action buttons -->
+                <div class="buttons">
+                    <a href="#" class="btn btn-primary">Rent</a>
+                    <a href="#" class="btn btn-success">Save</a>
+                    <a href="#" class="btn btn-danger">Remove</a>
+                </div>
+
+                <!-- review form -->
+                {% if form %}
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label for="id_rating">Your Rating (1-5):</label>
+                            {{ form.rating }}
+                        </div>
+                        <div class="mb-2">
+                            <label for="id_review">Your Review:</label>
+                            {{ form.review }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </form>
+                {% elif existing_review %}
+                    <p style="color:gray;" class="mt-3">You already reviewed this movie.</p>
+                {% else %}
+                    <p style="color:white;" class="mt-3">Log in to leave a review.</p>
+                {% endif %}
+
+                <!-- user reviews -->
+                <div class="review-section">
+                    <h4>User Reviews</h4>
+                    {% if user_reviews %}
+                        {% for review in user_reviews %}
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <span>{{ review.user }}</span>
+                                    <span class="review-rating">{{ review.rating }}/5 &#9733;</span>
+                                </div>
+                                <p class="review-text">{{ review.review }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No reviews yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
     {% include 'moviesite/footer.html' %}
 </body>
 </html>

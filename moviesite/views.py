@@ -25,7 +25,21 @@ def login_librarian(request):
 
 
 def home_patron(request):
-    return render(request, 'moviesite/home_patron.html')
+    user_data = request.session.get('user_data')
+    form = UserProfileImageUploadForm()
+    user_reviews = []
+
+    if user_data:
+        first_name = user_data.get("given_name", "")
+        last_name = user_data.get("family_name", "")
+        user = User.objects.filter(first_name=first_name, last_name=last_name).first()
+        if user:
+            user_reviews = Review.objects.filter(user=user).select_related('movie')
+
+    return render(request, 'moviesite/home_patron.html', {
+        'form': form,
+        'user_reviews': user_reviews
+    })
 
 def home_librarian(request):
     return render(request, 'moviesite/home_librarian.html')

@@ -98,7 +98,17 @@
         <!-- movie title, year, runtime -->
         <div class="movie_details">
             <h1> {{movie.title}}</h1>
-            <p>{{movie.year_released}} | {{movie.runtime}} minutes | {{movie.genre}}</p>
+            <p>{{movie.year_released}} | {{movie.runtime}} minutes</p>
+            <p>
+                {% with movie.collection_to_movies.all as collections %}
+                    {% if collections %}
+                        | 
+                        {% for c in collections %}
+                            {{ c.title }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </p>
             
         <!-- movie average rating -->
         <div class="rating">

@@ -9,6 +9,7 @@ import os
 from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
 from .models import Collection, Movie, Collection, Review, User
+from django.db.models import Avg
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -36,7 +37,8 @@ def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
     form = None
     existing_review = None
-    reviews = Review.objects.filter(movie=movie).select_related('user')
+    user_reviews = Review.objects.filter(movie=movie).select_related('user')
+    avg_user_rating = user_reviews.aggregate(avg=Avg('rating'))['avg']
 
     # only show form if user is logged in
     user_data = request.session.get('user_data')
@@ -68,7 +70,8 @@ def view_movie(request, id):
         'movie': movie,
         'form': form,
         'existing_review': existing_review,
-        'reviews': reviews,
+        'user_reviews': user_reviews,
+        'avg_user_rating': avg_user_rating,
     })
 
 @csrf_exempt

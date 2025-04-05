@@ -95,6 +95,7 @@
                 <p>No image available</p>
             {% endif %}
         </div>
+
         <!-- movie title, year, runtime -->
         <div class="movie_details">
             <h1> {{movie.title}}</h1>
@@ -102,7 +103,6 @@
             <p>
                 {% with movie.collection_to_movies.all as collections %}
                     {% if collections %}
-                        | 
                         {% for c in collections %}
                             {{ c.title }}{% if not forloop.last %}, {% endif %}
                         {% endfor %}
@@ -110,15 +110,17 @@
                 {% endwith %}
             </p>
             
-        <!-- movie average rating -->
+        <!-- Official rating -->
         <div class="rating">
-            {{ movie.rating|floatformat:1 }} <span class="star">&#9733;</span>
+            <strong>Official Rating:</strong> {{ movie.rating|floatformat:1 }} <span class="star">&#9733;</span>
         </div>
-            
-        <!-- movie description -->
-        <div class="description">
-            <p> {{movie.plot_description}} </p>
-        </div>
+
+        <!-- User Average -->
+        {% if avg_user_rating %}
+            <div class="rating mt-2">
+                <strong>User Average:</strong> {{ avg_user_rating|floatformat:1 }} <span class="star">&#9733;</span>
+            </div>
+        {% endif %}
 
         <!-- movie status, location -->
         <div class="specifics">
@@ -159,8 +161,8 @@
         <!-- moview reviews -->
         <div class="mt-4">
             <h5 style="color:white;">User Reviews</h5>
-            {% if reviews %}
-                {% for review in reviews %}
+            {% if user_reviews %}
+                {% for review in user_reviews %}
                     <div style="color: #ccc; border-top: 1px solid #444; padding: 10px 0;">
                         <strong>{{ review.user }}</strong>
                         <span style="color: gold;">{{ review.rating }}/5 &#9733;</span>

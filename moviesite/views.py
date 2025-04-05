@@ -6,9 +6,9 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm
+from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
-from .models import Collection, Movie, Collection
+from .models import Collection, Movie, Collection, Review, User
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -34,7 +34,29 @@ def add_collection(request):
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
-    return render(request, 'moviesite/movie_details.html', {'movie': movie})
+
+    user_data = request.session.get('user_data')
+    user = None
+    if user_data: # if logged in
+        first_name = user_data.get("given_name", "")
+        last_name = user_data.get("family_name", "")
+        user = User.objects.filter(first_name=first_name, last_name=last_name).first()
+
+    if request.method == 'POST' and user:
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.movie = movie
+            review.user = user
+            review.save()
+            return redirect('movie_details', id=movie.movie_id)
+    else:
+        form = ReviewForm()
+
+    return render(request, 'moviesite/movie_details.html', {
+        'movie': movie,
+        'form': form,
+    })
 
 @csrf_exempt
 def auth_receiver_patron(request):

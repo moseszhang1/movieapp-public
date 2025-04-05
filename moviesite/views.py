@@ -75,6 +75,7 @@ def view_movie(request, id):
         'existing_review': existing_review,
         'user_reviews': user_reviews,
         'avg_user_rating': avg_user_rating,
+        'user_role': get_user_role(request),
     })
 
 @csrf_exempt
@@ -223,6 +224,19 @@ def add_movie(request):
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
+def get_user_role(request):
+    user_data = request.session.get('user_data')
+    user_role = None
+
+    if user_data:
+        email = user_data.get('email', '')
+        if 'librarian' in email:
+            user_role = 'librarian'
+        else:
+            user_role = 'patron'
+    
+    print(user_role)
+    return user_role
 
 def collections_homepage(request):
     form = SearchForm(request.GET)
@@ -245,7 +259,8 @@ def collections_homepage(request):
 
     return render(request, 'moviesite/collections_homepage.html', {
         'collections': collections,
-        'form': form
+        'form': form,
+        'user_role': get_user_role(request)
     })
 
 def edit_collection_patron(request, collection_id):

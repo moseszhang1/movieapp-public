@@ -57,12 +57,6 @@
             min-width: 200px;
         }
 
-        .imdb-rating {
-            font-size: 14px;
-            color: #ccc;
-            margin-top: 0.5rem;
-        }
-
         .description {
             font-size: 15px;
             margin: 1rem 0;
@@ -79,7 +73,12 @@
             color: white;
         }
 
-        .rating {
+        .imdb-rating {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .patron-rating {
             color: white;
             font-size: 22px;
         }
@@ -186,9 +185,9 @@
 
                     <div class="title-right">
                         {% if avg_user_rating %}
-                            <div class="rating text-end">
-                                <strong>{{ avg_user_rating|floatformat:1 }}</strong> <span class="star">&#9733;</span>
-                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{movie.rating}}</p>
+                            <div class="patron-rating text-end">
+                                <strong>{{ movie.rating|floatformat:1 }}</strong> <span class="star">&#9733;</span>
+                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{avg_user_rating}}</p>
                             </div>
                         {% endif %}
                     </div>

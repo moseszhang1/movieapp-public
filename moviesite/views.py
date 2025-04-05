@@ -39,6 +39,9 @@ def view_movie(request, id):
     existing_review = None
     user_reviews = Review.objects.filter(movie=movie).select_related('user')
     avg_user_rating = user_reviews.aggregate(avg=Avg('rating'))['avg']
+    
+    if avg_user_rating is not None: # convert avg rating to a string with 1 decimal for display
+        avg_user_rating = f"{avg_user_rating:.1f}"
 
     # only show form if user is logged in
     user_data = request.session.get('user_data')

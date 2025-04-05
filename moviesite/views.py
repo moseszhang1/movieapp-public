@@ -45,6 +45,7 @@ def view_movie(request, id):
             first_name=first_name,
             last_name=last_name
         )
+        form = ReviewForm()
 
     if request.method == 'POST' and user:
         form = ReviewForm(request.POST)

@@ -35,19 +35,25 @@ def add_collection(request):
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
     form = None
+    existing_review = None
 
+    # only show form if user is logged in
     user_data = request.session.get('user_data')
     user = None
-    if user_data: # if logged in
+    if user_data:
         first_name = user_data.get("given_name", "")
         last_name = user_data.get("family_name", "")
         user, created = User.objects.get_or_create(
             first_name=first_name,
             last_name=last_name
         )
-        form = ReviewForm()
 
-    if request.method == 'POST' and user:
+        # only show form if user hasn't reviewed yet
+        existing_review = Review.objects.filter(user=user, movie=movie).first()
+        if not existing_review:
+            form = ReviewForm()
+
+    if request.method == 'POST' and user and not existing_review:
         form = ReviewForm(request.POST)
         if form.is_valid():
             review = form.save(commit=False)
@@ -60,6 +66,7 @@ def view_movie(request, id):
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,
         'form': form,
+        'existing_review': existing_review,
     })
 
 @csrf_exempt

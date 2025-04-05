@@ -100,11 +100,28 @@
             <h1> {{movie.title}}</h1>
             <p>{{movie.year_released}} | {{movie.runtime}} minutes </p>
             
-            <!-- rating -->
-            <div class="rating">
-                {{ movie.rating }}
-                <span class="star">&#9733;</span>
-            </div>
+        <!-- average rating -->
+        <div class="rating">
+            {{ movie.rating|floatformat:1 }} <span class="star">&#9733;</span>
+        </div>
+
+        <!-- review form -->
+        {% if form %} <!-- only show form if user is logged in-->
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label for="id_rating" style="color:white;">Your Rating (1-5):</label>
+                    {{ form.rating }}
+                </div>
+                <div class="mb-2">
+                    <label for="id_review" style="color:white;">Your Review:</label>
+                    {{ form.review }}
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+        {% else %}
+            <p style="color:white;">Log in to leave a review.</p>
+        {% endif %}
             
             <!-- description -->
             <div class="description">

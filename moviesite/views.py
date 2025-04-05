@@ -34,13 +34,17 @@ def add_collection(request):
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
+    form = None
 
     user_data = request.session.get('user_data')
     user = None
     if user_data: # if logged in
         first_name = user_data.get("given_name", "")
         last_name = user_data.get("family_name", "")
-        user = User.objects.filter(first_name=first_name, last_name=last_name).first()
+        user, created = User.objects.get_or_create(
+            first_name=first_name,
+            last_name=last_name
+        )
 
     if request.method == 'POST' and user:
         form = ReviewForm(request.POST)
@@ -50,8 +54,6 @@ def view_movie(request, id):
             review.user = user
             review.save()
             return redirect('movie_details', id=movie.movie_id)
-    else:
-        form = ReviewForm()
 
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,

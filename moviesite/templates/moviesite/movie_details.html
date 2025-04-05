@@ -156,6 +156,22 @@
             <p style="color:white;">Log in to leave a review.</p>
         {% endif %}
 
+        <!-- moview reviews -->
+        <div class="mt-4">
+            <h5 style="color:white;">User Reviews</h5>
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div style="color: #ccc; border-top: 1px solid #444; padding: 10px 0;">
+                        <strong>{{ review.user }}</strong>
+                        <span style="color: gold;">{{ review.rating }}/5 &#9733;</span>
+                        <p style="margin: 0;">{{ review.review }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #bbb;">No reviews yet.</p>
+            {% endif %}
+        </div>
+
     </div>
     {% include 'moviesite/footer.html' %}
 </body>

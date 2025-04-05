@@ -54,7 +54,8 @@ def view_movie(request, id):
             review.movie = movie
             review.user = user
             review.save()
-            return redirect('movie_details', id=movie.movie_id)
+            return redirect('movie-details', id=movie.movie_id)
+
 
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,

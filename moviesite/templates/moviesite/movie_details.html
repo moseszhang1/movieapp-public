@@ -314,6 +314,12 @@
                                     <span class="review-rating">{{ review.rating }}/5.0 &#9733;</span>
                                 </div>
                                 <p class="review-text">{{ review.review }}</p>
+                                {% if request.session.user_data.given_name == review.user.first_name and request.session.user_data.family_name == review.user.last_name %}
+                                    <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 0.5rem;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                {% endif %}
                             </div>
                         {% endfor %}
                     {% else %}

@@ -174,7 +174,6 @@
 
             <!-- movie details -->
             <div class="movie_details">
-                
                 <div class="title-row">
                     <div class="title-left">
                         <h1>{{ movie.title }}</h1>
@@ -220,7 +219,10 @@
                 </div>
 
                 <!-- review form -->
-                {% if form %}
+
+                {% if user_role == 'librarian' %}
+                    <p style="color:gray;" class="mt-3">Cannot review as a librarian</p>
+                {% elif user_role == 'patron' and form %}
                     <form method="post" class="mt-4">
                         {% csrf_token %}
                         <div class="mb-2">

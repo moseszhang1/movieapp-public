@@ -49,17 +49,17 @@ def add_collection(request):
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
-    form = None
-    existing_review = None
-    user_reviews = Review.objects.filter(movie=movie).select_related('user')
-    avg_user_rating = user_reviews.aggregate(avg=Avg('rating'))['avg']
-    
-    if avg_user_rating is not None: # convert avg rating to a string with 1 decimal for display
-        avg_user_rating = f"{avg_user_rating:.1f}"
+
+    patron_reviews = Review.objects.filter(movie=movie).select_related('user')
+    avg_patron_rating = patron_reviews.aggregate(avg=Avg('rating'))['avg']
+    if avg_patron_rating is not None: # convert avg rating to a string with 1 decimal for display
+        avg_patron_rating = f"{avg_patron_rating:.1f}"
 
     # only show form if user is logged in
     user_data = request.session.get('user_data')
     user = None
+    existing_review = None
+    review_form = None
     if user_data:
         first_name = user_data.get("given_name", "")
         last_name = user_data.get("family_name", "")
@@ -68,27 +68,26 @@ def view_movie(request, id):
             last_name=last_name
         )
 
-        # only show form if user hasn't reviewed yet
+        # only show review form if user hasn't reviewed yet
         existing_review = Review.objects.filter(user=user, movie=movie).first()
         if not existing_review:
-            form = ReviewForm()
+            review_form = ReviewForm()
 
     if request.method == 'POST' and user and not existing_review:
-        form = ReviewForm(request.POST)
-        if form.is_valid():
-            review = form.save(commit=False)
+        review_form = ReviewForm(request.POST)
+        if review_form.is_valid():
+            review = review_form.save(commit=False)
             review.movie = movie
             review.user = user
             review.save()
             return redirect('movie-details', id=movie.movie_id)
 
-
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,
-        'form': form,
+        'review_form': review_form,
         'existing_review': existing_review,
-        'user_reviews': user_reviews,
-        'avg_user_rating': avg_user_rating,
+        'patron_reviews': patron_reviews,
+        'avg_patron_rating': avg_patron_rating,
         'user_role': get_user_role(request),
     })
 
@@ -249,7 +248,6 @@ def get_user_role(request):
         else:
             user_role = 'patron'
     
-    print(user_role)
     return user_role
 
 def collections_homepage(request):

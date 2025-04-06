@@ -7,6 +7,18 @@
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
 
     <style>
+        .section-divider {
+            border: none;
+            border-top: 2px solid #ffffff;
+            margin: 2rem 0 1.5rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
         body {
             background-color: black;
             color: white;
@@ -195,7 +207,8 @@
 
             <!-- movie details -->
             <div class="movie_details">
-                <!-- title, year released, runtime, collections, imdb rating, avg patron rating -->
+
+                <!-- Title, Collections, Ratings -->
                 <div class="title-row">
                     <div class="title-left">
                         <h1>{{ movie.title }}</h1>
@@ -211,64 +224,74 @@
                     </div>
                     <div class="title-right">
                         <div class="patron-rating text-end">
-                            <strong>{{ movie.rating|floatformat:1 }}</strong> <span class="star">&#9733;</span> <!-- imdb rating -->
+                            <strong>{{ movie.rating|floatformat:1 }}</strong> <span class="star">&#9733;</span>
                             {% if avg_patron_rating %}
-                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{avg_patron_rating}}</p> <!-- avg patron rating -->
+                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{ avg_patron_rating }}</p>
                             {% endif %}
                         </div>
                     </div>
                 </div>
-
-                <!-- description -->
-                {% if movie.plot_description %}
-                    <div class="description">
-                        {{ movie.plot_description }}
+            
+                <hr class="section-divider">
+            
+                <!-- Description -->
+                <div>
+                    <div class="section-title">Description</div>
+                    {% if movie.plot_description %}
+                        <div class="description">{{ movie.plot_description }}</div>
+                    {% endif %}
+                </div>
+            
+                <hr class="section-divider">
+            
+                <!-- Rent -->
+                <div>
+                    <div class="section-title">Rent</div>
+                    <div class="specifics">
+                        <p><strong>Status:</strong> {{ movie.status }}</p>
+                        <p><strong>Location:</strong> {{ movie.location }}</p>
                     </div>
-                {% endif %}
-
-                <!-- rental location & status -->
-                <div class="specifics">
-                    <p><strong>Status:</strong> {{ movie.status }}</p>
-                    <p><strong>Location:</strong> {{ movie.location }}</p>
+                    <div class="buttons">
+                        <a href="#" class="btn btn-primary">Rent</a>
+                        <a href="#" class="btn btn-success">Save</a>
+                        <a href="#" class="btn btn-danger">Remove</a>
+                    </div>
                 </div>
-
-                <!-- action buttons -->
-                <div class="buttons">
-                    <a href="#" class="btn btn-primary">Rent</a>
-                    <a href="#" class="btn btn-success">Save</a>
-                    <a href="#" class="btn btn-danger">Remove</a>
+            
+                <hr class="section-divider">
+            
+                <!-- Leave a Review -->
+                <div>
+                    <div class="section-title">Leave a Review</div>
+                    {% if user_role == 'librarian' %}
+                        <p style="color:gray;">Cannot review as a librarian</p>
+                    {% elif user_role == 'patron' and review_form %}
+                        <form method="post" class="mt-4" style="max-width: 600px;">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_rating" class="form-label">Your Rating (1–5):</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_review" class="form-label">Your Review:</label>
+                                {{ review_form.review }}
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>                              
+                    {% elif existing_review %}
+                        <p style="color:gray;">You already reviewed this movie.</p>
+                    {% else %}
+                        <p>
+                            <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to leave a review.
+                        </p>
+                    {% endif %}
                 </div>
-
-                <!-- review form -->
-                {% if user_role == 'librarian' %}
-                    <p style="color:gray;" class="mt-3">Cannot review as a librarian</p>
-                {% elif user_role == 'patron' and review_form %}
-                    <form method="post" class="mt-4" style="max-width: 600px;">
-                        {% csrf_token %}
-                        
-                        <div class="mb-3">
-                            <label for="id_rating" class="form-label">Your Rating (1–5):</label>
-                            {{ review_form.rating }}
-                        </div>
-                    
-                        <div class="mb-3">
-                            <label for="id_review" class="form-label">Your Review:</label>
-                            {{ review_form.review }}
-                        </div>
-                    
-                        <button type="submit" class="btn btn-primary">Submit Review</button>
-                    </form>                              
-                {% elif existing_review %}
-                    <p style="color:gray;" class="mt-3">You already reviewed this movie.</p>
-                {% else %}
-                    <p style="color:white;" class="mt-3">
-                        <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to leave a review.
-                    </p>                
-                {% endif %}
-
-                <!-- patron reviews -->
+            
+                <hr class="section-divider">
+            
+                <!-- Patron Reviews -->
                 <div class="review-section">
-                    <h4>Patron Reviews</h4>
+                    <div class="section-title">Patron Reviews</div>
                     {% if patron_reviews %}
                         {% for review in patron_reviews %}
                             <div class="review-card">
@@ -283,7 +306,8 @@
                         <p>No reviews yet.</p>
                     {% endif %}
                 </div>
-            </div>
+            
+            </div>            
         </div>
     </main>
 

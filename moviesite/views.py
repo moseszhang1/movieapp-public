@@ -97,6 +97,11 @@ def delete_review(request, review_id):
     user_data = request.session.get('user_data', {})
     if review.user.first_name == user_data.get('given_name') and review.user.last_name == user_data.get('family_name'):
         review.delete()
+
+        # Determine where to redirect from request origin
+        next_url = request.POST.get('next', '')
+        if next_url:
+            return redirect(next_url)
         return redirect('movie-details', id=review.movie.movie_id)
     else:
         return HttpResponseForbidden("You can't delete someone else's review.")

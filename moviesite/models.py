@@ -8,7 +8,7 @@ class Movie(models.Model):
     location = models.CharField(max_length=100)
     plot_description = models.TextField()
     image = models.ImageField(upload_to='images/movies/')  #stores movie images in a 'movies' folder in S3
-    rating = models.DecimalField(max_digits=3, decimal_places=2)
+    rating = models.DecimalField(max_digits=2, decimal_places=1) # official imdb rating (0.0 to 5.0)
     year_released = models.IntegerField()
     runtime = models.IntegerField()
     comments = models.TextField(null=True, blank=True)
@@ -76,7 +76,7 @@ class Review(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     review = models.TextField()
-    rating = models.DecimalField(max_digits=3, decimal_places=2)
+    rating = models.DecimalField(max_digits=2, decimal_places=1) # individual user rating (0.0 to 5.0)
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.rating})"

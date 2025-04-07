@@ -95,6 +95,28 @@
             <button type="submit" class="upload-btn">Upload</button>
           </form>
         </div>
+
+        {% if user_reviews %}
+          <h3>Your Reviews</h3>
+          <div style="text-align: left;">
+            {% for review in user_reviews %}
+              <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
+                <strong>{{ review.movie.title }}</strong>
+                <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
+                <p style="margin: 0;">{{ review.review }}</p>
+            
+                <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'home-patron' %}">
+                  <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
+                </form>
+              </div>
+            {% endfor %}                   
+          </div>
+        {% else %}
+          <p>You haven't written any reviews yet.</p>
+        {% endif %}   
+
       </div>
       {% else %}
       <div>

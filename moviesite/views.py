@@ -6,9 +6,10 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm
+from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
-from .models import Collection, Movie, Collection
+from .models import Collection, Movie, Collection, Review, User
+from django.db.models import Avg
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -24,7 +25,21 @@ def login_librarian(request):
 
 
 def home_patron(request):
-    return render(request, 'moviesite/home_patron.html')
+    user_data = request.session.get('user_data')
+    form = UserProfileImageUploadForm()
+    user_reviews = []
+
+    if user_data:
+        first_name = user_data.get("given_name", "")
+        last_name = user_data.get("family_name", "")
+        user = User.objects.filter(first_name=first_name, last_name=last_name).first()
+        if user:
+            user_reviews = Review.objects.filter(user=user).select_related('movie')
+
+    return render(request, 'moviesite/home_patron.html', {
+        'form': form,
+        'user_reviews': user_reviews
+    })
 
 def home_librarian(request):
     return render(request, 'moviesite/home_librarian.html')
@@ -34,7 +49,62 @@ def add_collection(request):
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
-    return render(request, 'moviesite/movie_details.html', {'movie': movie})
+
+    patron_reviews = Review.objects.filter(movie=movie).select_related('user')
+    avg_patron_rating = patron_reviews.aggregate(avg=Avg('rating'))['avg']
+    if avg_patron_rating is not None: # convert avg rating to a string with 1 decimal for display
+        avg_patron_rating = f"{avg_patron_rating:.1f}"
+
+    # only show form if user is logged in
+    user_data = request.session.get('user_data')
+    user = None
+    existing_review = None
+    review_form = None
+    if user_data:
+        first_name = user_data.get("given_name", "")
+        last_name = user_data.get("family_name", "")
+        user, created = User.objects.get_or_create(
+            first_name=first_name,
+            last_name=last_name
+        )
+
+        # only show review form if user hasn't reviewed yet
+        existing_review = Review.objects.filter(user=user, movie=movie).first()
+        if not existing_review:
+            review_form = ReviewForm()
+
+    if request.method == 'POST' and user and not existing_review:
+        review_form = ReviewForm(request.POST)
+        if review_form.is_valid():
+            review = review_form.save(commit=False)
+            review.movie = movie
+            review.user = user
+            review.save()
+            return redirect('movie-details', id=movie.movie_id)
+
+    return render(request, 'moviesite/movie_details.html', {
+        'movie': movie,
+        'review_form': review_form,
+        'existing_review': existing_review,
+        'patron_reviews': patron_reviews,
+        'avg_patron_rating': avg_patron_rating,
+        'user_role': get_user_role(request),
+    })
+
+def delete_review(request, review_id):
+    review = get_object_or_404(Review, id=review_id)
+
+    user_data = request.session.get('user_data', {})
+    if review.user.first_name == user_data.get('given_name') and review.user.last_name == user_data.get('family_name'):
+        review.delete()
+
+        # Determine where to redirect from request origin
+        next_url = request.POST.get('next', '')
+        if next_url:
+            return redirect(next_url)
+        return redirect('movie-details', id=review.movie.movie_id)
+    else:
+        return HttpResponseForbidden("You can't delete someone else's review.")
 
 @csrf_exempt
 def auth_receiver_patron(request):
@@ -182,6 +252,18 @@ def add_movie(request):
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
+def get_user_role(request):
+    user_data = request.session.get('user_data')
+    user_role = None
+
+    if user_data:
+        email = user_data.get('email', '')
+        if 'librarian' in email:
+            user_role = 'librarian'
+        else:
+            user_role = 'patron'
+    
+    return user_role
 
 def collections_homepage(request):
     form = SearchForm(request.GET)
@@ -204,7 +286,8 @@ def collections_homepage(request):
 
     return render(request, 'moviesite/collections_homepage.html', {
         'collections': collections,
-        'form': form
+        'form': form,
+        'user_role': get_user_role(request)
     })
 
 def edit_collection_patron(request, collection_id):

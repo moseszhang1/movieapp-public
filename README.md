@@ -26,10 +26,11 @@ python manage.py createsuperuser
 # To Run Locally
 1. Set `data-login_uri` to proper testing URI in `moviesite/templates/moviesite/login_librarian.html`
 
-2. Run development server
+2. Set `DEBUG=True` in `movierentals/settings.py`
+
+3. Run development server
 ```
 python manage.py runserver
 ```
 
-3. Access locally at http://127.0.0.1:8000/ or remotely at https://movierentals-23360a91dbb1.herokuapp.com/
-
+4. Access locally at http://127.0.0.1:8000/ or remotely at https://movierentals-23360a91dbb1.herokuapp.com/

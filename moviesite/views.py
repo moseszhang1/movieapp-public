@@ -44,8 +44,29 @@ def approve_rental(request, rental_id):
         rental.status = 'rented'
         rental.rental_date = timezone.now()
         rental.approved_by = custom_user  
+        rental.movie.status = 'rented'  
         rental.save()
+        rental.movie.save()
     return redirect('requests')
+
+def end_immediately(request, rental_id):
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+        rental.status = 'returned'
+        rental.movie.status = 'available'  
+        rental.save()
+        rental.movie.save()
+    return redirect('requests')
+
+def rented_movies(request):
+    user_data = request.session.get("user_data")
+    if not user_data:
+        return redirect('login')
+    custom_user = get_object_or_404(User, email=user_data['email'])
+    rented_movies = Rental.objects.filter(user=custom_user, status='rented')
+    return render(request, 'moviesite/rented_movies.html', {
+        'rented_movies': rented_movies,
+    })
 
 def reject_rental(request, rental_id):
     if request.method == 'POST':
@@ -61,6 +82,7 @@ def request_rental(request, movie_id):
     if request.method == 'POST':
         movie = get_object_or_404(Movie, pk=movie_id)
         user_data = request.session.get("user_data")
+        rental_period = request.POST.get("rental_period", 7)  # default to 7 days if not provided
         if not user_data:
             return redirect('login')
         custom_user = get_object_or_404(User, email=user_data['email'])
@@ -68,8 +90,9 @@ def request_rental(request, movie_id):
         Rental.objects.create(
             movie=movie,
             user=custom_user,
-            return_date=timezone.now() + timezone.timedelta(days=7),
+            return_date=timezone.now() + timezone.timedelta(days=int(rental_period)),
             status='pending',
+            request_date=timezone.now(),
         )
 
         return redirect('movie-details', id=movie_id) 

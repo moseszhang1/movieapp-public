@@ -132,7 +132,15 @@
               <h5 class="card-title">{{ approved.movie.title }}</h5>
               <p class="card-text">
                 Rented by: <strong>{{ approved.user }}</strong><br />
+                Rental Date: <strong>{{ approved.rental_date }}</strong><br />
+                Return Date: <strong>{{ approved.return_date }}</strong><br />
               </p>
+              <div class="card-buttons">
+                <form method="post" action="{% url 'return_movie' approved.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">End Rental Period</button>
+                </form>
+              </div>
             </div>
           </div>
           {% empty %}

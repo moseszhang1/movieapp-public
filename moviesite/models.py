@@ -4,6 +4,7 @@ from django.utils import timezone
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
    last_name = models.CharField(max_length=100)
+   email = models.EmailField(unique=True) #email field with unique constraint
    profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
 
    def __str__(self):

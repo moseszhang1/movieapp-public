@@ -42,4 +42,7 @@ urlpatterns = [
     path('librarian-collections/', views.librarian_collections, name='librarian-collections'),
     path('delete-review/<int:review_id>/', views.delete_review, name='delete-review'),
     path('request', views.rental_requests, name ='requests'),
+    path('requests/<int:rental_id>/approve/', views.approve_rental, name='approve_rental'),
+    path('requests/<int:rental_id>/reject/', views.reject_rental, name='reject_rental'),
+    path('rent/<int:movie_id>/', views.request_rental, name='request_rental')
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

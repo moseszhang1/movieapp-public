@@ -3,70 +3,144 @@
   <head>
     <meta charset="UTF-8" />
     <title>Movie Site</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css" />
     <script src="https://accounts.google.com/gsi/client" async></script>
     <style>
       body {
         font-family: Arial, sans-serif;
         background-color: #f4f4f4;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
         margin: 0;
+        padding: 0;
       }
 
-      .container {
+      .header-container {
+        padding: 30px;
+        text-align: center;
+        background-color: #fff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        margin-top: 140px
+      }
+
+      .main-container {
+        display: flex;
+        flex-direction: column;
+        margin-top: 70px;
+        padding: 0 20px 40px;
+      }
+
+      @media (min-width: 768px) {
+        .main-container {
+          flex-direction: row;
+          gap: 20px;
+          justify-content: center;
+        }
+      }
+
+      .section {
         background-color: white;
         padding: 20px;
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        text-align: center;
+        flex: 1;
+        min-width: 300px;
+        max-height: 600px; 
+        display: flex;
+        flex-direction: column;
       }
 
-      p {
-        color: #333;
-        margin: 10px 0;
+      .section h3 {
+        margin-bottom: 10px;
       }
 
-      a {
-        color: #007bff;
-        text-decoration: none;
-        font-weight: bold;
+      .scroll-area {
+        overflow-y: auto; 
+        flex: 1; 
+        padding-right: 10px; 
+        margin-top: 15px;
       }
 
-      a:hover {
-        text-decoration: underline;
+      .card {
+        margin-bottom: 15px;
       }
 
+      .card-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .btn-reject {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn-reject:hover {
+        background-color: #b02a37;
+      }
     </style>
   </head>
 
-  <body>
+  <body style ="overflow: auto">
     {% include 'moviesite/librarian_navbar.html' %}
-    <div class="container">
-      {% if request.session.user_data %}
-      <div>
-        <h2>Hi {{ request.session.user_data.given_name }} 🙂</h2>
-        <h3>current requests: </h3>
-        <p>Approving a request will rent out the item. Rejecting a request will keep the item available.</p>
+
+    {% if request.session.user_data %}
+    <div class="header-container">
+      <h2>Hi {{ request.session.user_data.given_name }} 🙂</h2>
+      <p>Manage rental requests and keep track of approved rentals.</p>
+    </div>
+    {% endif %}
+
+    <div class="main-container">
+      <div class="section">
+        <h3>Pending Requests</h3>
+        <p class="text-muted">
+          Approving a request will rent out the item. Rejecting a request will keep the item available.
+        </p>
+        <div class="scroll-area">
+          {% for rental in rental_requests %}
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ rental.movie.title }}</h5>
+              <p class="card-text">
+                Requested by: <strong>{{ rental.user }}</strong>
+              </p>
+              <div class="card-buttons">
+                <form method="post" action="{% url 'approve_rental' rental.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Approve</button>
+                </form>
+                <form method="post" action="{% url 'reject_rental' rental.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-reject">Reject</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="alert alert-info">No rental requests at the moment.</div>
+          {% endfor %}
+        </div>
       </div>
-      {% endif %}
+      <div class="section">
+        <h3>Approved Rentals</h3>
+        <p class="text-muted">These are the items that have been approved and rented out.</p>
+        <div class="scroll-area">
+          {% for approved in approved_rentals %}
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ approved.movie.title }}</h5>
+              <p class="card-text">
+                Rented by: <strong>{{ approved.user }}</strong><br />
+              </p>
+            </div>
+          </div>
+          {% empty %}
+          <div class="alert alert-info">No approved rentals at the moment.</div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
-
-    {% for rental in rental_requests %}
-    <div>
-        <p><strong>{{ rental.movie.title }}</strong> requested by {{ rental.user }}</p>
-        <form method="post" action="{% url 'approve_rental' rental.id %}">
-        {% csrf_token %}
-        <button type="submit">Approve</button>
-        </form>
-        <form method="post" action="{% url 'reject_rental' rental.id %}">
-        {% csrf_token %}
-        <button type="submit">Reject</button>
-        </form>
-    </div>
-    {% endfor %}
-
     {% include 'moviesite/footer.html' %}
   </body>
 </html>

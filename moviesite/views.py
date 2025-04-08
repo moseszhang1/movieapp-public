@@ -10,6 +10,7 @@ from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageU
 from django.shortcuts import render
 from .models import Collection, Movie, Collection, Review, User, Rental
 from django.db.models import Avg
+from django.utils import timezone
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -23,12 +24,56 @@ def login_patron(request):
 def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
 
-def rental_requests(request):
-    return render(request, 'moviesite/requests.html')
+def rental_requests(request): #these are the requests that would show up on requests.html
+    rental_requests = Rental.objects.filter(status='pending')
+    approved_rentals = Rental.objects.filter(status='rented')
+    return render(request, 'moviesite/requests.html', {
+        'rental_requests': rental_requests,
+        'approved_rentals': approved_rentals,
+    })
 
-def rental_requests_view(request):
-    rental_requests = Rental.objects.filter(is_approved=False) #anything that is a request = smth that is not approved yet
-    return render(request, 'requests.html', {'rental_requests': rental_requests})
+def approve_rental(request, rental_id):
+    user_data = request.session.get("user_data")
+    if not user_data:
+        return redirect('login')
+    custom_user = get_object_or_404(User, email=user_data['email'])
+
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+        rental.is_approved = True
+        rental.status = 'rented'
+        rental.rental_date = timezone.now()
+        rental.approved_by = custom_user  
+        rental.save()
+    return redirect('requests')
+
+def reject_rental(request, rental_id):
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+        rental.status = 'rejected'
+        rental.is_approved = False
+        rental.save()
+    return redirect('requests')
+
+from .models import User  # your custom user model
+
+def request_rental(request, movie_id):
+    if request.method == 'POST':
+        movie = get_object_or_404(Movie, pk=movie_id)
+        user_data = request.session.get("user_data")
+        if not user_data:
+            return redirect('login')
+        custom_user = get_object_or_404(User, email=user_data['email'])
+
+        Rental.objects.create(
+            movie=movie,
+            user=custom_user,
+            return_date=timezone.now() + timezone.timedelta(days=7),
+            status='pending',
+        )
+
+        return redirect('movie-details', id=movie_id) 
+
 
 def home_patron(request):
     user_data = request.session.get('user_data')
@@ -71,7 +116,8 @@ def view_movie(request, id):
         last_name = user_data.get("family_name", "")
         user, created = User.objects.get_or_create(
             first_name=first_name,
-            last_name=last_name
+            last_name=last_name,
+            email=user_data.get("email")
         )
 
         # only show review form if user hasn't reviewed yet

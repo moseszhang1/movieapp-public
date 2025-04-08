@@ -21,7 +21,7 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEBUG = False  # or False in production
+DEBUG = True  # or False in production
 if not DEBUG: # Use local storage for development, S3 for production
     # S3 Configuration
     AWS_S3_FILE_OVERWRITE = False

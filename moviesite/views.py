@@ -8,7 +8,7 @@ from google.auth.transport import requests
 import os
 from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
-from .models import Collection, Movie, Collection, Review, User
+from .models import Collection, Movie, Collection, Review, User, Rental
 from django.db.models import Avg
 
 def index(request):
@@ -23,6 +23,12 @@ def login_patron(request):
 def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
 
+def rental_requests(request):
+    return render(request, 'moviesite/requests.html')
+
+def rental_requests_view(request):
+    rental_requests = Rental.objects.filter(is_approved=False) #anything that is a request = smth that is not approved yet
+    return render(request, 'requests.html', {'rental_requests': rental_requests})
 
 def home_patron(request):
     user_data = request.session.get('user_data')

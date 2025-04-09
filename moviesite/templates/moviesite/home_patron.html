@@ -75,6 +75,14 @@
       .upload-btn:hover {
         background-color: #0056b3;
       }
+
+      .card-box {
+        background-color: #f9f9f9;
+        padding: 15px 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
     </style>
   </head>
 
@@ -123,16 +131,16 @@
         <div style="text-align: left;">
           {% if rented_movies %}
             {% for rented in rented_movies %}
-              <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
+              <div class="card-box">
                 <strong>{{ rented.movie.title }}</strong>
-                <p style="margin: 0;">Rental Date: {{ rented.rental_date|date:"F d, Y" }}</p>
-                <p style="margin: 0;">Return Date: {{ rented.return_date|date:"F d, Y" }}</p>
+                <p>Rental Date: {{ rented.rental_date|date:"F d, Y" }}</p>
+                <p>Return Date: {{ rented.return_date|date:"F d, Y" }}</p>
               </div>
             {% endfor %}
           {% else %}
             <p>You have no active rentals at the moment.</p>
           {% endif %}
-        </div>        
+        </div>             
 
         <div class="review-section">
           <hr>
@@ -140,18 +148,18 @@
             <h3>Your Reviews</h3>
             <div style="text-align: left;">
               {% for review in user_reviews %}
-                <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
+                <div class="card-box">
                   <strong>{{ review.movie.title }}</strong>
                   <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
                   <p style="margin: 0;">{{ review.review }}</p>
-                  <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
+                  <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 10px;">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{% url 'home-patron' %}">
                     <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
                   </form>
                 </div>
               {% endfor %}
-            </div>
+            </div>            
           {% else %}
             <p>You haven't written any reviews yet.</p>
           {% endif %}

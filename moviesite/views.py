@@ -156,9 +156,7 @@ def home_patron(request):
     user_reviews = []
 
     if user_data:
-        first_name = user_data.get("given_name", "")
-        last_name = user_data.get("family_name", "")
-        user = User.objects.filter(first_name=first_name, last_name=last_name).first()
+        user = User.objects.filter(email=user_data.get("email", "")).first()
         if user:
             user_reviews = Review.objects.filter(user=user).select_related('movie')
 
@@ -190,12 +188,14 @@ def view_movie(request, id):
     
     # only show rental form if user is logged in
     if user_data:
-        first_name = user_data.get("given_name", "")
-        last_name = user_data.get("family_name", "")
         user, created = User.objects.get_or_create(
-            first_name=first_name,
-            last_name=last_name,
-            email=user_data.get("email")
+            email=user_data.get("email"),
+            defaults={
+                'first_name': user_data.get("given_name", ""),
+                'last_name': user_data.get("family_name", ""),
+                'join_date': timezone.now(),
+                'is_librarian': False  # Default to false for safety
+            }
         )
 
         # only show review form if user hasn't reviewed yet
@@ -233,7 +233,7 @@ def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id)
 
     user_data = request.session.get('user_data', {})
-    if review.user.first_name == user_data.get('given_name') and review.user.last_name == user_data.get('family_name'):
+    if review.user.email == user_data.get('email'):
         review.delete()
 
         # Determine where to redirect from request origin

@@ -87,6 +87,16 @@ def request_rental(request, movie_id):
             return redirect('login')
         custom_user = get_object_or_404(User, email=user_data['email'])
 
+        # Check if there's already a pending or rented rental for this user & movie
+        existing_rental = Rental.objects.filter(
+            user=custom_user,
+            movie=movie,
+            status__in=['pending', 'rented']
+        ).first()
+
+        if existing_rental:
+            return HttpResponse("You have already requested or rented this movie.")
+
         Rental.objects.create(
             movie=movie,
             user=custom_user,

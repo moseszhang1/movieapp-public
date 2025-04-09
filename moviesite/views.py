@@ -160,11 +160,14 @@ def view_movie(request, id):
     if avg_patron_rating is not None: # convert avg rating to a string with 1 decimal for display
         avg_patron_rating = f"{avg_patron_rating:.1f}"
 
-    # only show form if user is logged in
     user_data = request.session.get('user_data')
     user = None
+    
     existing_review = None
+    existing_rental = None
     review_form = None
+    
+    # only show rental form if user is logged in
     if user_data:
         first_name = user_data.get("given_name", "")
         last_name = user_data.get("family_name", "")
@@ -178,6 +181,13 @@ def view_movie(request, id):
         existing_review = Review.objects.filter(user=user, movie=movie).first()
         if not existing_review:
             review_form = ReviewForm()
+
+        # Only show rent button if user hasn't requested/is renting
+        existing_rental = Rental.objects.filter(
+            user=user,
+            movie=movie,
+            status__in=['pending', 'rented']
+        ).first()
 
     if request.method == 'POST' and user and not existing_review:
         review_form = ReviewForm(request.POST)
@@ -195,6 +205,7 @@ def view_movie(request, id):
         'patron_reviews': patron_reviews,
         'avg_patron_rating': avg_patron_rating,
         'user_role': get_user_role(request),
+        'existing_rental': existing_rental,
     })
 
 def delete_review(request, review_id):

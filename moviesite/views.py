@@ -15,7 +15,7 @@ from django.utils import timezone
 def index(request):
     return render(request, 'moviesite/index.html')
 
-# LOGGING IN (1/2)
+# LOGGING IN
 
 def login(request):
     return render(request, 'moviesite/login.html')
@@ -25,6 +25,84 @@ def login_patron(request):
 
 def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
+
+@csrf_exempt
+def auth_receiver_patron(request):
+    """
+    Google calls this URL after the user has signed in with their Google account.
+    """
+    token = request.POST['credential']
+
+    try:
+        user_data = id_token.verify_oauth2_token(
+            token, requests.Request(), os.environ['GOOGLE_OAUTH_CLIENT_ID']
+        )
+    except ValueError:
+        return HttpResponse(status=403)
+
+    # In a real app, I'd also save any new user here to the database.
+    # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
+    # Create or update user with defaults
+    user, created = User.objects.get_or_create(
+        email=user_data['email'],
+        defaults={
+            'first_name': user_data.get('given_name', ''),
+            'last_name': user_data.get('family_name', ''),
+            'join_date': timezone.now(),
+            'is_librarian': False
+        }
+    )
+
+    if not created:
+        # Make sure pre-migration users get updated fields
+        if user.join_date is None:
+            user.join_date = timezone.now()
+        if user.is_librarian is None:
+            user.is_librarian = False
+        user.save()
+
+    return redirect('home-patron')
+
+@csrf_exempt
+def auth_receiver_librarian(request):
+    """
+    Google calls this URL after the user has signed in with their Google account.
+    """
+    token = request.POST['credential']
+
+    try:
+        user_data = id_token.verify_oauth2_token(
+            token, requests.Request(), os.environ['GOOGLE_OAUTH_CLIENT_ID']
+        )
+    except ValueError:
+        return HttpResponse(status=403)
+
+    # In a real app, I'd also save any new user here to the database.
+    # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
+    request.session['user_data'] = user_data
+
+    user, created = User.objects.get_or_create(
+        email=user_data['email'],
+        defaults={
+            'first_name': user_data.get('given_name', ''),
+            'last_name': user_data.get('family_name', ''),
+            'join_date': timezone.now(),
+            'is_librarian': True
+        }
+    )
+
+    if not created:
+        if user.join_date is None:
+            user.join_date = timezone.now()
+        if user.is_librarian is None:
+            user.is_librarian = True
+        user.save()
+
+    return redirect('home-librarian')
+
+def sign_out(request):
+    del request.session['user_data']
+    return redirect('login')
 
 # RENTALS
 
@@ -131,7 +209,7 @@ def request_rental(request, movie_id):
 
         return redirect('movie-details', id=movie_id) 
 
-# MOVIES (1/3)
+# MOVIES
 
 def edit_movie(request, id):
     movie = get_object_or_404(Movie, pk=id)
@@ -154,33 +232,6 @@ def delete_movie(request, id):
         return redirect('home-librarian')  # Redirect to the librarian home page
 
     return redirect('collections-homepage', id=id) 
-
-# ACCOUNT DETAILS (1/2)
-
-def home_patron(request):
-    user_data = request.session.get('user_data')
-    form = UserProfileImageUploadForm()
-    user_reviews = []
-
-    if user_data:
-        user = User.objects.filter(email=user_data.get("email", "")).first()
-        if user:
-            user_reviews = Review.objects.filter(user=user).select_related('movie')
-
-    return render(request, 'moviesite/home_patron.html', {
-        'form': form,
-        'user_reviews': user_reviews
-    })
-
-def home_librarian(request):
-    return render(request, 'moviesite/home_librarian.html')
-
-# COLLECTIONS (1/3)
-
-def add_collection(request):
-    return render(request, 'moviesite/add-collection.html')
-
-# MOVIES (2/3)
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
@@ -240,104 +291,18 @@ def view_movie(request, id):
         'existing_rental': existing_rental,
     })
 
-# REVIEWS
-
-def delete_review(request, review_id):
-    review = get_object_or_404(Review, id=review_id)
-
-    user_data = request.session.get('user_data', {})
-    if review.user.email == user_data.get('email'):
-        review.delete()
-
-        # Determine where to redirect from request origin
-        next_url = request.POST.get('next', '')
-        if next_url:
-            return redirect(next_url)
-        return redirect('movie-details', id=review.movie.movie_id)
+def add_movie(request):
+    if request.method == 'POST' and 'image' in request.FILES:
+        form = MovieForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('home-librarian')  # Redirect to the librarian home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
     else:
-        return HttpResponseForbidden("You can't delete someone else's review.")
-
-# LOGGING IN (2/2)
-
-@csrf_exempt
-def auth_receiver_patron(request):
-    """
-    Google calls this URL after the user has signed in with their Google account.
-    """
-    token = request.POST['credential']
-
-    try:
-        user_data = id_token.verify_oauth2_token(
-            token, requests.Request(), os.environ['GOOGLE_OAUTH_CLIENT_ID']
-        )
-    except ValueError:
-        return HttpResponse(status=403)
-
-    # In a real app, I'd also save any new user here to the database.
-    # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
-    # Create or update user with defaults
-    user, created = User.objects.get_or_create(
-        email=user_data['email'],
-        defaults={
-            'first_name': user_data.get('given_name', ''),
-            'last_name': user_data.get('family_name', ''),
-            'join_date': timezone.now(),
-            'is_librarian': False
-        }
-    )
-
-    if not created:
-        # Make sure pre-migration users get updated fields
-        if user.join_date is None:
-            user.join_date = timezone.now()
-        if user.is_librarian is None:
-            user.is_librarian = False
-        user.save()
-
-    return redirect('home-patron')
-
-@csrf_exempt
-def auth_receiver_librarian(request):
-    """
-    Google calls this URL after the user has signed in with their Google account.
-    """
-    token = request.POST['credential']
-
-    try:
-        user_data = id_token.verify_oauth2_token(
-            token, requests.Request(), os.environ['GOOGLE_OAUTH_CLIENT_ID']
-        )
-    except ValueError:
-        return HttpResponse(status=403)
-
-    # In a real app, I'd also save any new user here to the database.
-    # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
-    request.session['user_data'] = user_data
-
-    user, created = User.objects.get_or_create(
-        email=user_data['email'],
-        defaults={
-            'first_name': user_data.get('given_name', ''),
-            'last_name': user_data.get('family_name', ''),
-            'join_date': timezone.now(),
-            'is_librarian': True
-        }
-    )
-
-    if not created:
-        if user.join_date is None:
-            user.join_date = timezone.now()
-        if user.is_librarian is None:
-            user.is_librarian = True
-        user.save()
-
-    return redirect('home-librarian')
-
-def sign_out(request):
-    del request.session['user_data']
-    return redirect('login')
-
-# IMAGES
+        form = MovieForm()
+    return render(request, 'moviesite/add_movie.html', {'form': form})
 
 def movie_image_upload(request):
     if request.method == 'POST' and 'movie_image' in request.FILES:
@@ -349,6 +314,39 @@ def movie_image_upload(request):
         form = MovieImageUploadForm()
 
     return render(request, 'upload_image.html', {'form': form})
+
+# ACCOUNT DETAILS
+
+def get_user_role(request):
+    user_data = request.session.get('user_data')
+    user_role = None
+
+    if user_data:
+        email = user_data.get('email', '')
+        if 'librarian' in email:
+            user_role = 'librarian'
+        else:
+            user_role = 'patron'
+    
+    return user_role
+
+def home_patron(request):
+    user_data = request.session.get('user_data')
+    form = UserProfileImageUploadForm()
+    user_reviews = []
+
+    if user_data:
+        user = User.objects.filter(email=user_data.get("email", "")).first()
+        if user:
+            user_reviews = Review.objects.filter(user=user).select_related('movie')
+
+    return render(request, 'moviesite/home_patron.html', {
+        'form': form,
+        'user_reviews': user_reviews
+    })
+
+def home_librarian(request):
+    return render(request, 'moviesite/home_librarian.html')
 
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
@@ -372,7 +370,24 @@ def user_profile_image_upload(request):
 
     return render(request, 'moviesite/home_patron.html', {'form': form})
 
-# COLLECTIONS (2/3)
+# REVIEWS
+
+def delete_review(request, review_id):
+    review = get_object_or_404(Review, id=review_id)
+
+    user_data = request.session.get('user_data', {})
+    if review.user.email == user_data.get('email'):
+        review.delete()
+
+        # Determine where to redirect from request origin
+        next_url = request.POST.get('next', '')
+        if next_url:
+            return redirect(next_url)
+        return redirect('movie-details', id=review.movie.movie_id)
+    else:
+        return HttpResponseForbidden("You can't delete someone else's review.")
+
+# COLLECTIONS
 
 def add_collection_patron(request):
     user_data = request.session.get('user_data', {})
@@ -410,37 +425,8 @@ def add_collection_librarian(request):
         form = LibrarianCollectionForm()
     return render(request, 'moviesite/add_collection_librarian.html', {'form': form})
 
-# MOVIES (3/3)
-
-def add_movie(request):
-    if request.method == 'POST' and 'image' in request.FILES:
-        form = MovieForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            return redirect('home-librarian')  # Redirect to the librarian home page
-        else:
-            # If form is invalid, you can log errors or return them for debugging
-            return HttpResponse("Form is invalid: " + str(form.errors))
-    else:
-        form = MovieForm()
-    return render(request, 'moviesite/add_movie.html', {'form': form})
-
-# ACCOUNT DETAILS (2/2)
-
-def get_user_role(request):
-    user_data = request.session.get('user_data')
-    user_role = None
-
-    if user_data:
-        email = user_data.get('email', '')
-        if 'librarian' in email:
-            user_role = 'librarian'
-        else:
-            user_role = 'patron'
-    
-    return user_role
-
-# COLLECTIONS (3/3)
+def add_collection(request):
+    return render(request, 'moviesite/add-collection.html')
 
 def collections_homepage(request):
     form = SearchForm(request.GET)

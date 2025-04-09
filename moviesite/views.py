@@ -15,6 +15,8 @@ from django.utils import timezone
 def index(request):
     return render(request, 'moviesite/index.html')
 
+# LOGGING IN (1/2)
+
 def login(request):
     return render(request, 'moviesite/login.html')
 
@@ -23,6 +25,8 @@ def login_patron(request):
 
 def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
+
+# RENTALS
 
 def rental_requests(request): #these are the requests that would show up on requests.html
     rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
@@ -40,7 +44,6 @@ def rental_requests(request): #these are the requests that would show up on requ
         'rental_requests': rental_requests,
         'approved_rentals': approved_rentals,
     })
-
 
 def approve_rental(request, rental_id):
     user_data = request.session.get("user_data")
@@ -128,6 +131,8 @@ def request_rental(request, movie_id):
 
         return redirect('movie-details', id=movie_id) 
 
+# MOVIES (1/3)
+
 def edit_movie(request, id):
     movie = get_object_or_404(Movie, pk=id)
 
@@ -150,6 +155,8 @@ def delete_movie(request, id):
 
     return redirect('collections-homepage', id=id) 
 
+# ACCOUNT DETAILS (1/2)
+
 def home_patron(request):
     user_data = request.session.get('user_data')
     form = UserProfileImageUploadForm()
@@ -168,8 +175,12 @@ def home_patron(request):
 def home_librarian(request):
     return render(request, 'moviesite/home_librarian.html')
 
+# COLLECTIONS (1/3)
+
 def add_collection(request):
     return render(request, 'moviesite/add-collection.html')
+
+# MOVIES (2/3)
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
@@ -229,6 +240,8 @@ def view_movie(request, id):
         'existing_rental': existing_rental,
     })
 
+# REVIEWS
+
 def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id)
 
@@ -243,6 +256,8 @@ def delete_review(request, review_id):
         return redirect('movie-details', id=review.movie.movie_id)
     else:
         return HttpResponseForbidden("You can't delete someone else's review.")
+
+# LOGGING IN (2/2)
 
 @csrf_exempt
 def auth_receiver_patron(request):
@@ -322,7 +337,8 @@ def sign_out(request):
     del request.session['user_data']
     return redirect('login')
 
-#image upload
+# IMAGES
+
 def movie_image_upload(request):
     if request.method == 'POST' and 'movie_image' in request.FILES:
         form = MovieImageUploadForm(request.POST, request.FILES)
@@ -356,7 +372,8 @@ def user_profile_image_upload(request):
 
     return render(request, 'moviesite/home_patron.html', {'form': form})
 
-# create a collection
+# COLLECTIONS (2/3)
+
 def add_collection_patron(request):
     user_data = request.session.get('user_data', {})
     if request.method == 'POST':
@@ -375,7 +392,6 @@ def add_collection_patron(request):
         form = PatronCollectionForm()
     return render(request, 'moviesite/add_collection_patron.html', {'form': form})
 
-# create a collection
 def add_collection_librarian(request):
     user_data = request.session.get('user_data', {})
     if request.method == 'POST':
@@ -394,7 +410,8 @@ def add_collection_librarian(request):
         form = LibrarianCollectionForm()
     return render(request, 'moviesite/add_collection_librarian.html', {'form': form})
 
-# create a movie
+# MOVIES (3/3)
+
 def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
@@ -408,6 +425,8 @@ def add_movie(request):
         form = MovieForm()
     return render(request, 'moviesite/add_movie.html', {'form': form})
 
+# ACCOUNT DETAILS (2/2)
+
 def get_user_role(request):
     user_data = request.session.get('user_data')
     user_role = None
@@ -420,6 +439,8 @@ def get_user_role(request):
             user_role = 'patron'
     
     return user_role
+
+# COLLECTIONS (3/3)
 
 def collections_homepage(request):
     form = SearchForm(request.GET)
@@ -481,7 +502,6 @@ def delete_collection_patron(request, collection_id):
     
     return render(request, 'moviesite/delete_collection_patron.html', {'collection': collection})
 
-
 def edit_collection_librarian(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
     
@@ -494,7 +514,6 @@ def edit_collection_librarian(request, collection_id):
         form = LibrarianCollectionForm(instance=collection)
     
     return render(request, 'moviesite/edit_collection_librarian.html', {'form': form, 'collection': collection})
-
 
 def delete_collection_librarian(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)

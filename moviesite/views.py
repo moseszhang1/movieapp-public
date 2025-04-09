@@ -302,7 +302,8 @@ def get_or_create_user(request, is_librarian=False):
     if user.join_date is None:
         user.join_date = timezone.now()
         updated = True
-    if user.is_librarian != is_librarian:
+
+    if created and user.is_librarian != is_librarian:
         user.is_librarian = is_librarian
         updated = True
     if updated:
@@ -334,8 +335,8 @@ def get_user_role(request):
 def home_patron(request):
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
-    user_reviews = []
 
+    user_reviews = []
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
 
@@ -347,13 +348,16 @@ def home_patron(request):
 
 def home_librarian(request):
     user = get_or_create_user(request)
+    form = UserProfileImageUploadForm()
+
     return render(request, 'moviesite/home_librarian.html', {
+        'form': form,
         'user': user
     })
 
 def user_profile_image_upload(request):
+    user = get_logged_in_user(request)
     if request.method == 'POST' and 'profile_picture' in request.FILES:
-        user = get_logged_in_user(request)
         if not user:
             return redirect('login')
 
@@ -361,13 +365,12 @@ def user_profile_image_upload(request):
         if form.is_valid():
             form.save()
             request.session['profile_picture_url'] = user.profile_picture.url
-            return redirect('home-patron')
         else:
-            return HttpResponse("Form is invalid: " + str(form.errors))
-    else:
-        form = UserProfileImageUploadForm()
+            print("Form errors:", form.errors)
 
-    return render(request, 'moviesite/home_patron.html', {'form': form})
+    if user and user.is_librarian:
+        return redirect('home-librarian')
+    return redirect('home-patron')
 
 # REVIEWS
 

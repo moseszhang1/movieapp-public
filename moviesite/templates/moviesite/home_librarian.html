@@ -73,12 +73,22 @@
     
           <!-- Upload form -->
           <div class="upload-container">
-            <form action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
+            <form id="uploadForm" action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
               {% csrf_token %}
               {{ form.profile_picture }}
-              <button type="submit" class="upload-btn">Upload Profile Picture</button>
             </form>
           </div>
+          
+          <script>
+            const input = document.querySelector('input[type="file"]');
+            if (input) {
+              input.addEventListener('change', function () {
+                if (input.files.length > 0) {
+                  document.getElementById('uploadForm').submit();
+                }
+              });
+            }
+          </script>          
     
           <!-- User Reviews -->
           <hr style="margin: 30px 0;">

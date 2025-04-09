@@ -9,7 +9,7 @@ import os
 from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
 from .models import Collection, Movie, Collection, Review, User, Rental
-from django.db.models import Avg
+from django.db.models import Avg, Count, Q
 from django.utils import timezone
 
 def index(request):
@@ -25,12 +25,22 @@ def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
 
 def rental_requests(request): #these are the requests that would show up on requests.html
-    rental_requests = Rental.objects.filter(status='pending')
-    approved_rentals = Rental.objects.filter(status='rented')
+    rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
+
+    # Annotate each with how many OTHER requests exist for the same movie
+    for rental in rental_requests:
+        rental.other_requests_count = Rental.objects.filter(
+            movie=rental.movie,
+            status='pending'
+        ).exclude(id=rental.id).count()
+
+    approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
+    
     return render(request, 'moviesite/requests.html', {
         'rental_requests': rental_requests,
         'approved_rentals': approved_rentals,
     })
+
 
 def approve_rental(request, rental_id):
     user_data = request.session.get("user_data")
@@ -87,8 +97,6 @@ def reject_rental(request, rental_id):
         rental.is_approved = False
         rental.save()
     return redirect('requests')
-
-from .models import User  # your custom user model
 
 def request_rental(request, movie_id):
     if request.method == 'POST':

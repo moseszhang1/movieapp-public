@@ -115,6 +115,11 @@
                   <button type="submit" class="btn btn-reject">Reject</button>
                 </form>
               </div>
+              {% if rental.other_requests_count > 0 %}
+                <p class="text-muted" style="font-size: 13px; margin-top: 5px;">
+                  Approving this will reject {{ rental.other_requests_count }} other request{{ rental.other_requests_count|pluralize }} for this movie.
+                </p>
+              {% endif %}
             </div>
           </div>
           {% empty %}

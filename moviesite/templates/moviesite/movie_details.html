@@ -266,26 +266,30 @@
                         <p><strong>Location:</strong> {{ movie.location }}</p>
                     </div>
 
-
-
-                    {% if not existing_rental and movie.status != 'rented' %}
-                        <div class="buttons">
-                            <form method="post" action="{% url 'request_rental' movie.movie_id %}">
-                                {% csrf_token %}
-                                <div class="form-group">
-                                    <label for="rental_period">Rental Period (in days):</label>
-                                    <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary">Rent</button>
-                            </form>                      
-                        </div>
-                    {% elif existing_rental %}
-                        <p style="color: gray;">You’ve already requested or rented this movie.</p>
-                    {% elif movie.status == 'rented' %}
-                        <p style="color: gray;">This movie is currently unavailable.</p>
-                    {% endif %}                
-
-
+                    {% if user_role == 'patron' or user_role == 'librarian' %}
+                        {% if someone_else_is_renting %}
+                            <p style="color: gray;">This movie is currently rented out.</p>
+                        {% elif is_renting %}
+                            <p style="color: gray;">You're already renting this movie.</p>
+                        {% elif is_requesting %}
+                            <p style="color: gray;">You're already requesting this movie</p>
+                        {% else %}
+                            <div class="buttons">
+                                <form method="post" action="{% url 'request_rental' movie.movie_id %}">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <label for="rental_period">Rental Period (in days):</label>
+                                        <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Rent</button>
+                                </form>                      
+                            </div>
+                        {% endif %}                
+                    {% else %}
+                        <p>
+                            <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to rent.
+                        </p>
+                    {% endif %}
 
                     <div class="buttons">
                         {% if user_role == 'librarian' %}

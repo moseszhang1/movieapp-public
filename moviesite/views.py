@@ -145,15 +145,13 @@ def request_rental(request, movie_id):
         if not user:
             return redirect('login')
 
-        # Check if there's already a pending or rented rental for this user & movie
-        existing_rental = Rental.objects.filter(
-            user=user,
-            movie=movie,
-            status__in=['pending', 'rented']
-        ).first()
+        is_requesting = Rental.objects.filter(user=user, movie=movie, status=['pending']).first()
+        if is_requesting:
+            return HttpResponse("You already requested this movie.")
 
-        if existing_rental:
-            return HttpResponse("You have already requested or rented this movie.")
+        is_renting = Rental.objects.filter(user=user, movie=movie, status=['rented']).first()
+        if is_renting:
+            return HttpResponse("You're already renting this movie.")
 
         Rental.objects.create(
             movie=movie,
@@ -199,10 +197,10 @@ def view_movie(request, id):
         avg_patron_rating = f"{avg_patron_rating:.1f}"
 
     existing_review = None
-    existing_rental = None
+    is_requesting, is_renting, someone_else_is_renting = False, False, False
+
     review_form = None
-    
-    # only show rental form if user is logged in
+
     if user:
         # only show review form if user hasn't reviewed yet
         existing_review = Review.objects.filter(user=user, movie=movie).first()
@@ -210,11 +208,9 @@ def view_movie(request, id):
             review_form = ReviewForm()
 
         # Only show rent button if user hasn't requested/is renting
-        existing_rental = Rental.objects.filter(
-            user=user,
-            movie=movie,
-            status__in=['pending', 'rented']
-        ).first()
+        is_requesting = Rental.objects.filter(user=user, movie=movie, status='pending').first()
+        is_renting = Rental.objects.filter(user=user, movie=movie, status='rented').first()
+        someone_else_is_renting = Rental.objects.filter(movie=movie, status='rented').exclude(user=user).first()
 
     if request.method == 'POST' and user and not existing_review:
         review_form = ReviewForm(request.POST)
@@ -225,6 +221,7 @@ def view_movie(request, id):
             review.save()
             return redirect('movie-details', id=movie.movie_id)
 
+    print(is_requesting, is_renting, someone_else_is_renting)
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,
         'review_form': review_form,
@@ -232,7 +229,9 @@ def view_movie(request, id):
         'patron_reviews': patron_reviews,
         'avg_patron_rating': avg_patron_rating,
         'user_role': get_user_role(request),
-        'existing_rental': existing_rental,
+        'is_requesting': is_requesting,
+        'is_renting': is_renting,
+        'someone_else_is_renting': someone_else_is_renting
     })
 
 def add_movie(request):

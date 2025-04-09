@@ -88,6 +88,7 @@ def rented_movies(request):
     rented_movies = Rental.objects.filter(user=custom_user, status='rented')
     return render(request, 'moviesite/rented_movies.html', {
         'rented_movies': rented_movies,
+        "user_role": get_user_role(request)
     })
 
 def reject_rental(request, rental_id):

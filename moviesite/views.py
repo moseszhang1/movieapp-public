@@ -70,7 +70,7 @@ def auth_receiver_librarian(request):
     return redirect('home-librarian')
 
 def sign_out(request):
-    del request.session['user_data']
+    request.session.flush()  # Clears ALL session data safely
     return redirect('login')
 
 # RENTALS
@@ -362,7 +362,6 @@ def user_profile_image_upload(request):
         form = UserProfileImageUploadForm(request.POST, request.FILES, instance=user)
         if form.is_valid():
             form.save()
-            request.session['profile_picture_url'] = user.profile_picture.url
         else:
             print("Form errors:", form.errors)
 

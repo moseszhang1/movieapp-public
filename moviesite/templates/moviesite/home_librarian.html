@@ -62,6 +62,10 @@
         <p>Your email is {{ request.session.user_data.email }}</p>
         <img src="{{ request.session.user_data.picture }}" alt="User picture" />
         <p>Click here to <a href="/sign-out">Sign out.</a></p>
+        <p><strong>Full Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Join Date:</strong> {{ user.join_date|date:"F d, Y" }}</p>
+        <p><strong>Role:</strong> {% if user.is_librarian %}Librarian{% else %}Patron{% endif %}</p>        
       </div>
       {% else %}
       <div>

@@ -341,11 +341,15 @@ def home_patron(request):
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
+        'user': user,
         'user_reviews': user_reviews
     })
 
 def home_librarian(request):
-    return render(request, 'moviesite/home_librarian.html')
+    user = get_or_create_user(request)
+    return render(request, 'moviesite/home_librarian.html', {
+        'user': user
+    })
 
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:

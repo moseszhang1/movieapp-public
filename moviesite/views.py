@@ -43,23 +43,8 @@ def auth_receiver_patron(request):
     # In a real app, I'd also save any new user here to the database.
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
     # Create or update user with defaults
-    user, created = User.objects.get_or_create(
-        email=user_data['email'],
-        defaults={
-            'first_name': user_data.get('given_name', ''),
-            'last_name': user_data.get('family_name', ''),
-            'join_date': timezone.now(),
-            'is_librarian': False
-        }
-    )
-
-    if not created:
-        # Make sure pre-migration users get updated fields
-        if user.join_date is None:
-            user.join_date = timezone.now()
-        if user.is_librarian is None:
-            user.is_librarian = False
-        user.save()
+    request.session['user_data'] = user_data
+    user = get_or_create_user(request)
 
     return redirect('home-patron')
 
@@ -80,23 +65,7 @@ def auth_receiver_librarian(request):
     # In a real app, I'd also save any new user here to the database.
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
     request.session['user_data'] = user_data
-
-    user, created = User.objects.get_or_create(
-        email=user_data['email'],
-        defaults={
-            'first_name': user_data.get('given_name', ''),
-            'last_name': user_data.get('family_name', ''),
-            'join_date': timezone.now(),
-            'is_librarian': True
-        }
-    )
-
-    if not created:
-        if user.join_date is None:
-            user.join_date = timezone.now()
-        if user.is_librarian is None:
-            user.is_librarian = True
-        user.save()
+    user = get_or_create_user(request)
 
     return redirect('home-librarian')
 
@@ -124,10 +93,9 @@ def rental_requests(request): #these are the requests that would show up on requ
     })
 
 def approve_rental(request, rental_id):
-    user_data = request.session.get("user_data")
-    if not user_data:
+    user = get_or_create_user(request)
+    if not user:
         return redirect('login')
-    custom_user = get_object_or_404(User, email=user_data['email'])
 
     if request.method == 'POST':
         rental = get_object_or_404(Rental, pk=rental_id)
@@ -139,7 +107,7 @@ def approve_rental(request, rental_id):
         rental.is_approved = True
         rental.status = 'rented'
         rental.rental_date = timezone.now()
-        rental.approved_by = custom_user  
+        rental.approved_by = user  
         rental.movie.status = 'rented'  
         rental.save()
         rental.movie.save()
@@ -162,11 +130,11 @@ def end_immediately(request, rental_id):
     return redirect('requests')
 
 def rented_movies(request):
-    user_data = request.session.get("user_data")
-    if not user_data:
+    user = get_or_create_user(request)
+    if not user:
         return redirect('login')
-    custom_user = get_object_or_404(User, email=user_data['email'])
-    rented_movies = Rental.objects.filter(user=custom_user, status='rented')
+    
+    rented_movies = Rental.objects.filter(user=user, status='rented')
     return render(request, 'moviesite/rented_movies.html', {
         'rented_movies': rented_movies,
         "user_role": get_user_role(request)
@@ -183,15 +151,14 @@ def reject_rental(request, rental_id):
 def request_rental(request, movie_id):
     if request.method == 'POST':
         movie = get_object_or_404(Movie, pk=movie_id)
-        user_data = request.session.get("user_data")
+        user = get_or_create_user(request)
         rental_period = request.POST.get("rental_period", 7)  # default to 7 days if not provided
-        if not user_data:
+        if not user:
             return redirect('login')
-        custom_user = get_object_or_404(User, email=user_data['email'])
 
         # Check if there's already a pending or rented rental for this user & movie
         existing_rental = Rental.objects.filter(
-            user=custom_user,
+            user=user,
             movie=movie,
             status__in=['pending', 'rented']
         ).first()
@@ -201,7 +168,7 @@ def request_rental(request, movie_id):
 
         Rental.objects.create(
             movie=movie,
-            user=custom_user,
+            user=user,
             return_date=timezone.now() + timezone.timedelta(days=int(rental_period)),
             status='pending',
             request_date=timezone.now(),
@@ -235,31 +202,19 @@ def delete_movie(request, id):
 
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
+    user = get_or_create_user(request)
 
     patron_reviews = Review.objects.filter(movie=movie).select_related('user')
     avg_patron_rating = patron_reviews.aggregate(avg=Avg('rating'))['avg']
     if avg_patron_rating is not None: # convert avg rating to a string with 1 decimal for display
         avg_patron_rating = f"{avg_patron_rating:.1f}"
 
-    user_data = request.session.get('user_data')
-    user = None
-    
     existing_review = None
     existing_rental = None
     review_form = None
     
     # only show rental form if user is logged in
-    if user_data:
-        user, created = User.objects.get_or_create(
-            email=user_data.get("email"),
-            defaults={
-                'first_name': user_data.get("given_name", ""),
-                'last_name': user_data.get("family_name", ""),
-                'join_date': timezone.now(),
-                'is_librarian': False  # Default to false for safety
-            }
-        )
-
+    if user:
         # only show review form if user hasn't reviewed yet
         existing_review = Review.objects.filter(user=user, movie=movie).first()
         if not existing_review:
@@ -317,6 +272,44 @@ def movie_image_upload(request):
 
 # ACCOUNT DETAILS
 
+def get_or_create_user(request, is_librarian=False):
+    user_data = request.session.get('user_data')
+    if not user_data:
+        return None
+
+    email = user_data.get('email')
+    first_name = user_data.get('given_name', '')
+    last_name = user_data.get('family_name', '')
+
+    user, created = User.objects.get_or_create(
+        email=email,
+        defaults={
+            'first_name': first_name,
+            'last_name': last_name,
+            'join_date': timezone.now(),
+            'is_librarian': is_librarian
+        }
+    )
+
+    # Patch missing or outdated info
+    updated = False
+    if user.first_name != first_name:
+        user.first_name = first_name
+        updated = True
+    if user.last_name != last_name:
+        user.last_name = last_name
+        updated = True
+    if user.join_date is None:
+        user.join_date = timezone.now()
+        updated = True
+    if user.is_librarian != is_librarian:
+        user.is_librarian = is_librarian
+        updated = True
+    if updated:
+        user.save()
+
+    return user
+
 def get_user_role(request):
     user_data = request.session.get('user_data')
     user_role = None
@@ -331,14 +324,12 @@ def get_user_role(request):
     return user_role
 
 def home_patron(request):
-    user_data = request.session.get('user_data')
+    user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
     user_reviews = []
 
-    if user_data:
-        user = User.objects.filter(email=user_data.get("email", "")).first()
-        if user:
-            user_reviews = Review.objects.filter(user=user).select_related('movie')
+    if user:
+        user_reviews = Review.objects.filter(user=user).select_related('movie')
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
@@ -375,8 +366,8 @@ def user_profile_image_upload(request):
 def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id)
 
-    user_data = request.session.get('user_data', {})
-    if review.user.email == user_data.get('email'):
+    user = get_or_create_user(request)
+    if review.user.email == user.email:
         review.delete()
 
         # Determine where to redirect from request origin
@@ -390,12 +381,12 @@ def delete_review(request, review_id):
 # COLLECTIONS
 
 def add_collection_patron(request):
-    user_data = request.session.get('user_data', {})
+    user = get_or_create_user(request)
     if request.method == 'POST':
         form = PatronCollectionForm(request.POST)
         if form.is_valid():
             collection = form.save(commit=False)
-            collection.creator = user_data.get('email', 'anonymous@example.com')
+            collection.creator = user.email
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
@@ -408,12 +399,12 @@ def add_collection_patron(request):
     return render(request, 'moviesite/add_collection_patron.html', {'form': form})
 
 def add_collection_librarian(request):
-    user_data = request.session.get('user_data', {})
+    user = get_or_create_user(request)
     if request.method == 'POST':
         form = LibrarianCollectionForm(request.POST)
         if form.is_valid():
             collection = form.save(commit=False)
-            collection.creator = user_data['email']
+            collection.creator = user.email
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
@@ -459,8 +450,8 @@ def edit_collection_patron(request, collection_id):
     # If you store user email in session like request.session['user_data']['email'],
     # and the Collection model's 'creator' is also stored as an email, 
     # you can check if they match. For example:
-    current_user_email = request.session.get('user_data', {}).get('email', None)
-    if collection.creator != current_user_email:
+    user = get_or_create_user(request)
+    if not user or collection.creator != user.email:
         # The user is not the creator, forbid access or redirect
         return HttpResponseForbidden("You are not allowed to edit this collection.")
     
@@ -477,8 +468,8 @@ def edit_collection_patron(request, collection_id):
 def delete_collection_patron(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
     
-    current_user_email = request.session.get('user_data', {}).get('email', None)
-    if collection.creator != current_user_email:
+    user = get_or_create_user(request)
+    if not user or collection.creator != user.email:
         # The user is not the creator, forbid access or redirect
         return HttpResponseForbidden("You are not allowed to delete this collection.")
     
@@ -512,14 +503,14 @@ def delete_collection_librarian(request, collection_id):
 
 def patron_collections(request):
     # Retrieve the user email from session
-    user_email = request.session.get('user_data', {}).get('email', None)
+    user = get_or_create_user(request)
     
-    if not user_email:
+    if not user:
         # If there's no email in the session, the user isn't logged in
         return HttpResponseForbidden("You must be logged in to view your collections.")
     
     # Get all collections created by this user
-    user_collections = Collection.objects.filter(creator=user_email)
+    user_collections = Collection.objects.filter(creator=user.email)
     
     return render(request, 'moviesite/patron_collections.html', {
         'user_collections': user_collections

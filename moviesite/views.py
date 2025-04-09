@@ -353,18 +353,14 @@ def home_librarian(request):
 
 def user_profile_image_upload(request):
     if request.method == 'POST' and 'profile_picture' in request.FILES:
-        form = UserProfileImageUploadForm(request.POST, request.FILES)
+        user = get_logged_in_user(request)
+        if not user:
+            return redirect('login')
+
+        form = UserProfileImageUploadForm(request.POST, request.FILES, instance=user)
         if form.is_valid():
-            #save the form
-            user = form.save()
-
-            #get the image URL from S3
-            s3_url = user.profile_picture.url  # This gives you the URL of the uploaded image
-
-            #store the URL in the session for later use
-            request.session['profile_picture_url'] = s3_url
-
-            #redirect to the patron home page
+            form.save()
+            request.session['profile_picture_url'] = user.profile_picture.url
             return redirect('home-patron')
         else:
             return HttpResponse("Form is invalid: " + str(form.errors))

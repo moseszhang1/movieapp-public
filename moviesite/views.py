@@ -310,6 +310,21 @@ def get_or_create_user(request, is_librarian=False):
 
     return user
 
+def get_logged_in_user(request):
+    user_data = request.session.get('user_data')
+    if not user_data:
+        return None
+
+    # Maybe Google login failed to return an email or the session was manually tampered with (just to be safe)
+    email = user_data.get('email')
+    if not email:
+        return None
+
+    try:
+        return User.objects.get(email=email)
+    except User.DoesNotExist:
+        return None
+
 def get_user_role(request):
     user_data = request.session.get('user_data')
     user_role = None
@@ -366,7 +381,7 @@ def user_profile_image_upload(request):
 def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id)
 
-    user = get_or_create_user(request)
+    user = get_logged_in_user(request)
     if review.user.email == user.email:
         review.delete()
 
@@ -450,7 +465,7 @@ def edit_collection_patron(request, collection_id):
     # If you store user email in session like request.session['user_data']['email'],
     # and the Collection model's 'creator' is also stored as an email, 
     # you can check if they match. For example:
-    user = get_or_create_user(request)
+    user = get_logged_in_user(request)
     if not user or collection.creator != user.email:
         # The user is not the creator, forbid access or redirect
         return HttpResponseForbidden("You are not allowed to edit this collection.")
@@ -468,7 +483,7 @@ def edit_collection_patron(request, collection_id):
 def delete_collection_patron(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
     
-    user = get_or_create_user(request)
+    user = get_logged_in_user(request)
     if not user or collection.creator != user.email:
         # The user is not the creator, forbid access or redirect
         return HttpResponseForbidden("You are not allowed to delete this collection.")
@@ -502,9 +517,7 @@ def delete_collection_librarian(request, collection_id):
     return render(request, 'moviesite/delete_collection_librarian.html', {'collection': collection})
 
 def patron_collections(request):
-    # Retrieve the user email from session
-    user = get_or_create_user(request)
-    
+    user = get_logged_in_user(request)    
     if not user:
         # If there's no email in the session, the user isn't logged in
         return HttpResponseForbidden("You must be logged in to view your collections.")

@@ -129,17 +129,6 @@ def end_immediately(request, rental_id):
         rental.movie.save()
     return redirect('requests')
 
-def rented_movies(request):
-    user = get_or_create_user(request)
-    if not user:
-        return redirect('login')
-    
-    rented_movies = Rental.objects.filter(user=user, status='rented')
-    return render(request, 'moviesite/rented_movies.html', {
-        'rented_movies': rented_movies,
-        "user_role": get_user_role(request)
-    })
-
 def reject_rental(request, rental_id):
     if request.method == 'POST':
         rental = get_object_or_404(Rental, pk=rental_id)
@@ -337,14 +326,19 @@ def home_patron(request):
     form = UserProfileImageUploadForm()
 
     user_reviews = []
+    rented_movies = []
+
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
+        rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
         'user': user,
-        'user_reviews': user_reviews
+        'user_reviews': user_reviews,
+        'rented_movies': rented_movies,
     })
+
 
 def home_librarian(request):
     user = get_or_create_user(request)

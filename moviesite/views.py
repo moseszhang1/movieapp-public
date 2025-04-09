@@ -350,9 +350,14 @@ def home_librarian(request):
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
 
+    user_reviews = []
+    if user:
+        user_reviews = Review.objects.filter(user=user).select_related('movie')
+
     return render(request, 'moviesite/home_librarian.html', {
         'form': form,
-        'user': user
+        'user': user,
+        'user_reviews': user_reviews
     })
 
 def user_profile_image_upload(request):

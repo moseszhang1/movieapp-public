@@ -303,23 +303,23 @@
                 <!-- Leave a Review -->
                 <div>
                     <div class="section-title">Leave a Review</div>
-                    {% if user_role == 'librarian' %}
-                        <p style="color:gray;">Cannot review as a librarian</p>
-                    {% elif user_role == 'patron' and review_form %}
-                        <form method="post" class="mt-4" style="max-width: 600px;">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                <label for="id_rating" class="form-label">Your Rating (1–5):</label>
-                                {{ review_form.rating }}
-                            </div>
-                            <div class="mb-3">
-                                <label for="id_review" class="form-label">Your Review:</label>
-                                {{ review_form.review }}
-                            </div>
-                            <button type="submit" class="btn btn-primary">Submit Review</button>
-                        </form>                              
-                    {% elif existing_review %}
-                        <p style="color:gray;">You already reviewed this movie.</p>
+                    {% if user_role == 'patron' or user_role == 'librarian' %}
+                        {% if existing_review %}
+                            <p style="color:gray;">You already reviewed this movie.</p>
+                        {% elif review_form %}
+                            <form method="post" class="mt-4" style="max-width: 600px;">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="id_rating" class="form-label">Your Rating (1–5):</label>
+                                    {{ review_form.rating }}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="id_review" class="form-label">Your Review:</label>
+                                    {{ review_form.review }}
+                                </div>
+                                <button type="submit" class="btn btn-primary">Submit Review</button>
+                            </form>
+                        {% endif %}
                     {% else %}
                         <p>
                             <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to leave a review.
@@ -331,7 +331,7 @@
             
                 <!-- Patron Reviews -->
                 <div class="review-section">
-                    <div class="section-title">Patron Reviews</div>
+                    <div class="section-title">Reviews</div>
                     {% if patron_reviews %}
                         {% for review in patron_reviews %}
                             <div class="review-card">

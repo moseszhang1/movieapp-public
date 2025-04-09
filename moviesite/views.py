@@ -40,6 +40,11 @@ def approve_rental(request, rental_id):
 
     if request.method == 'POST':
         rental = get_object_or_404(Rental, pk=rental_id)
+
+        # Prevent double approving a rental
+        if rental.movie.status == 'rented':
+            return HttpResponse("This movie has already been rented by someone else.")
+
         rental.is_approved = True
         rental.status = 'rented'
         rental.rental_date = timezone.now()
@@ -47,6 +52,13 @@ def approve_rental(request, rental_id):
         rental.movie.status = 'rented'  
         rental.save()
         rental.movie.save()
+
+        # Reject all other pending requests for the same movie
+        Rental.objects.filter(
+            movie=rental.movie,
+            status='pending'
+        ).exclude(id=rental.id).update(status='rejected', is_approved=False)
+
     return redirect('requests')
 
 def end_immediately(request, rental_id):

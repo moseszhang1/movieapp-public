@@ -265,10 +265,36 @@
                         <p><strong>Status:</strong> {{ movie.status }}</p>
                         <p><strong>Location:</strong> {{ movie.location }}</p>
                     </div>
+
+
+
+                    {% if not existing_rental and movie.status != 'rented' %}
+                        <div class="buttons">
+                            <form method="post" action="{% url 'request_rental' movie.movie_id %}">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="rental_period">Rental Period (in days):</label>
+                                    <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Rent</button>
+                            </form>                      
+                        </div>
+                    {% elif existing_rental %}
+                        <p style="color: gray;">You’ve already requested or rented this movie.</p>
+                    {% elif movie.status == 'rented' %}
+                        <p style="color: gray;">This movie is currently unavailable.</p>
+                    {% endif %}                
+
+
+
                     <div class="buttons">
-                        <a href="#" class="btn btn-primary">Rent</a>
-                        <a href="#" class="btn btn-success">Save</a>
-                        <a href="#" class="btn btn-danger">Remove</a>
+                        {% if user_role == 'librarian' %}
+                            <a href="{% url 'edit-movie' movie.movie_id %}" class="btn btn-warning">Edit</a>
+                            <form method="POST" action="{% url 'delete-movie' id=movie.movie_id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             

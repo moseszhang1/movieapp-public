@@ -8,8 +8,9 @@ from google.auth.transport import requests
 import os
 from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
-from .models import Collection, Movie, Collection, Review, User
-from django.db.models import Avg
+from .models import Collection, Movie, Collection, Review, User, Rental
+from django.db.models import Avg, Count, Q
+from django.utils import timezone
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -23,6 +24,131 @@ def login_patron(request):
 def login_librarian(request):
     return render(request, 'moviesite/login_librarian.html')
 
+def rental_requests(request): #these are the requests that would show up on requests.html
+    rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
+
+    # Annotate each with how many OTHER requests exist for the same movie
+    for rental in rental_requests:
+        rental.other_requests_count = Rental.objects.filter(
+            movie=rental.movie,
+            status='pending'
+        ).exclude(id=rental.id).count()
+
+    approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
+    
+    return render(request, 'moviesite/requests.html', {
+        'rental_requests': rental_requests,
+        'approved_rentals': approved_rentals,
+    })
+
+
+def approve_rental(request, rental_id):
+    user_data = request.session.get("user_data")
+    if not user_data:
+        return redirect('login')
+    custom_user = get_object_or_404(User, email=user_data['email'])
+
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+
+        # Prevent double approving a rental
+        if rental.movie.status == 'rented':
+            return HttpResponse("This movie has already been rented by someone else.")
+
+        rental.is_approved = True
+        rental.status = 'rented'
+        rental.rental_date = timezone.now()
+        rental.approved_by = custom_user  
+        rental.movie.status = 'rented'  
+        rental.save()
+        rental.movie.save()
+
+        # Reject all other pending requests for the same movie
+        Rental.objects.filter(
+            movie=rental.movie,
+            status='pending'
+        ).exclude(id=rental.id).update(status='rejected', is_approved=False)
+
+    return redirect('requests')
+
+def end_immediately(request, rental_id):
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+        rental.status = 'returned'
+        rental.movie.status = 'available'  
+        rental.save()
+        rental.movie.save()
+    return redirect('requests')
+
+def rented_movies(request):
+    user_data = request.session.get("user_data")
+    if not user_data:
+        return redirect('login')
+    custom_user = get_object_or_404(User, email=user_data['email'])
+    rented_movies = Rental.objects.filter(user=custom_user, status='rented')
+    return render(request, 'moviesite/rented_movies.html', {
+        'rented_movies': rented_movies,
+        "user_role": get_user_role(request)
+    })
+
+def reject_rental(request, rental_id):
+    if request.method == 'POST':
+        rental = get_object_or_404(Rental, pk=rental_id)
+        rental.status = 'rejected'
+        rental.is_approved = False
+        rental.save()
+    return redirect('requests')
+
+def request_rental(request, movie_id):
+    if request.method == 'POST':
+        movie = get_object_or_404(Movie, pk=movie_id)
+        user_data = request.session.get("user_data")
+        rental_period = request.POST.get("rental_period", 7)  # default to 7 days if not provided
+        if not user_data:
+            return redirect('login')
+        custom_user = get_object_or_404(User, email=user_data['email'])
+
+        # Check if there's already a pending or rented rental for this user & movie
+        existing_rental = Rental.objects.filter(
+            user=custom_user,
+            movie=movie,
+            status__in=['pending', 'rented']
+        ).first()
+
+        if existing_rental:
+            return HttpResponse("You have already requested or rented this movie.")
+
+        Rental.objects.create(
+            movie=movie,
+            user=custom_user,
+            return_date=timezone.now() + timezone.timedelta(days=int(rental_period)),
+            status='pending',
+            request_date=timezone.now(),
+        )
+
+        return redirect('movie-details', id=movie_id) 
+
+def edit_movie(request, id):
+    movie = get_object_or_404(Movie, pk=id)
+
+    if request.method == 'POST':
+        form = MovieForm(request.POST, instance=movie)
+        if form.is_valid():
+            form.save()
+            return redirect('movie-details', id=movie.movie_id)  
+    else:
+        form = MovieForm(instance=movie)
+
+    return render(request, 'moviesite/edit_movie.html', {'form': form, 'movie': movie})
+
+def delete_movie(request, id):
+    movie = get_object_or_404(Movie, pk=id)
+
+    if request.method == 'POST':
+        movie.delete()
+        return redirect('home-librarian')  # Redirect to the librarian home page
+
+    return redirect('collections-homepage', id=id) 
 
 def home_patron(request):
     user_data = request.session.get('user_data')
@@ -55,23 +181,34 @@ def view_movie(request, id):
     if avg_patron_rating is not None: # convert avg rating to a string with 1 decimal for display
         avg_patron_rating = f"{avg_patron_rating:.1f}"
 
-    # only show form if user is logged in
     user_data = request.session.get('user_data')
     user = None
+    
     existing_review = None
+    existing_rental = None
     review_form = None
+    
+    # only show rental form if user is logged in
     if user_data:
         first_name = user_data.get("given_name", "")
         last_name = user_data.get("family_name", "")
         user, created = User.objects.get_or_create(
             first_name=first_name,
-            last_name=last_name
+            last_name=last_name,
+            email=user_data.get("email")
         )
 
         # only show review form if user hasn't reviewed yet
         existing_review = Review.objects.filter(user=user, movie=movie).first()
         if not existing_review:
             review_form = ReviewForm()
+
+        # Only show rent button if user hasn't requested/is renting
+        existing_rental = Rental.objects.filter(
+            user=user,
+            movie=movie,
+            status__in=['pending', 'rented']
+        ).first()
 
     if request.method == 'POST' and user and not existing_review:
         review_form = ReviewForm(request.POST)
@@ -89,6 +226,7 @@ def view_movie(request, id):
         'patron_reviews': patron_reviews,
         'avg_patron_rating': avg_patron_rating,
         'user_role': get_user_role(request),
+        'existing_rental': existing_rental,
     })
 
 def delete_review(request, review_id):

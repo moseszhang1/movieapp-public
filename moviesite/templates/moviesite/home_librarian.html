@@ -8,22 +8,20 @@
       body {
         font-family: Arial, sans-serif;
         background-color: #f4f4f4;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
         margin: 0;
+        padding-top: 100px; /* leave space for fixed navbar */
       }
-
+    
       .container {
         background-color: white;
         padding: 20px;
-        margin-top: 140px; /* <- push it down below the fixed navbar */
+        max-width: 800px;
+        margin: 0 auto 40px auto;
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         text-align: center;
       }
-
+    
       img {
         border-radius: 50%;
         width: 100px;
@@ -31,26 +29,39 @@
         object-fit: cover;
         margin-top: 10px;
       }
-
+    
       p {
         color: #333;
         margin: 10px 0;
       }
-
+    
       a {
         color: #007bff;
         text-decoration: none;
         font-weight: bold;
       }
-
+    
       a:hover {
         text-decoration: underline;
       }
-
-      .g_id_signin {
+    
+      .upload-container {
         margin-top: 20px;
       }
-    </style>
+    
+      .upload-btn {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+    
+      .upload-btn:hover {
+        background-color: #0056b3;
+      }
+    </style>    
   </head>
 
   <body>
@@ -103,7 +114,7 @@
     
                   <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
                     {% csrf_token %}
-                    <input type="hidden" name="next" value="{% url 'home-patron' %}">
+                    <input type="hidden" name="next" value="{% url 'home-librarian' %}">
                     <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
                   </form>
                 </div>

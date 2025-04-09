@@ -8,22 +8,31 @@
       body {
         font-family: Arial, sans-serif;
         background-color: #f4f4f4;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
         margin: 0;
+        padding-top: 100px; /* reserve space for the fixed navbar */
       }
 
       .container {
         background-color: white;
         padding: 20px;
-        margin-top: 200px; /* <- push it down below the fixed navbar */
+        max-width: 800px;
+        margin: 0 auto 40px auto;
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         text-align: center;
       }
 
+      .profile-section {
+        flex: 0 0 auto;
+      }
+
+      .review-section {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        margin-top: 20px;
+        padding-right: 10px;
+      }
+      
       img {
         border-radius: 50%;
         width: 100px;
@@ -71,16 +80,17 @@
 
   <body>
     {% include 'moviesite/patron_navbar.html' %}
+
     <div class="container">
       {% if request.session.user_data %}
-        <div>
+        <div class="profile-section">
           <!-- Profile picture -->
           {% if request.session.profile_picture_url %}
             <img src="{{ request.session.profile_picture_url }}" alt="User picture" />
           {% else %}
             <p>No profile picture uploaded yet.</p>
           {% endif %}
-
+    
           <!-- User greeting and profile -->
           <p>Hi {{ user.first_name }} {{ user.last_name }} 🙂</p>
           <p><strong>Email:</strong> {{ user.email }}</p>
@@ -94,7 +104,7 @@
               {{ form.profile_picture }}
             </form>
           </div>
-          
+    
           <script>
             const input = document.querySelector('input[type="file"]');
             if (input) {
@@ -104,10 +114,11 @@
                 }
               });
             }
-          </script>           
+          </script>
+        </div>
     
-          <!-- User Reviews -->
-          <hr style="margin: 30px 0;">
+        <div class="review-section">
+          <hr>
           {% if user_reviews %}
             <h3>Your Reviews</h3>
             <div style="text-align: left;">
@@ -116,7 +127,6 @@
                   <strong>{{ review.movie.title }}</strong>
                   <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
                   <p style="margin: 0;">{{ review.review }}</p>
-    
                   <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{% url 'home-patron' %}">
@@ -128,8 +138,6 @@
           {% else %}
             <p>You haven't written any reviews yet.</p>
           {% endif %}
-
-          <!-- Sign out -->
           <p style="margin-top: 15px;">Click here to <a href="/sign-out">Sign out</a></p>
         </div>
       {% else %}
@@ -139,6 +147,7 @@
         </div>
       {% endif %}
     </div>    
+
     {% include 'moviesite/footer.html' %}
   </body>
 </html>

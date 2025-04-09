@@ -18,6 +18,7 @@
       .container {
         background-color: white;
         padding: 20px;
+        margin-top: 140px; /* <- push it down below the fixed navbar */
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         text-align: center;
@@ -56,24 +57,62 @@
     {% include 'moviesite/librarian_navbar.html' %}
     <div class="container">
       {% if request.session.user_data %}
-      <div>
-        <p>Hi {{ request.session.user_data.given_name }} 🙂</p>
-        <p>You are a librarian.</p>
-        <p>Your email is {{ request.session.user_data.email }}</p>
-        <img src="{{ request.session.user_data.picture }}" alt="User picture" />
-        <p>Click here to <a href="/sign-out">Sign out.</a></p>
-        <p><strong>Full Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
-        <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>Join Date:</strong> {{ user.join_date|date:"F d, Y" }}</p>
-        <p><strong>Role:</strong> {% if user.is_librarian %}Librarian{% else %}Patron{% endif %}</p>        
-      </div>
+        <div>
+          <!-- Profile picture -->
+          {% if request.session.profile_picture_url %}
+            <img src="{{ request.session.profile_picture_url }}" alt="User picture" />
+          {% else %}
+            <p>No profile picture uploaded yet.</p>
+          {% endif %}
+
+          <!-- User greeting and profile -->
+          <p>Hi {{ user.first_name }} {{ user.last_name }} 🙂</p>
+          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p><strong>Join Date:</strong> {{ user.join_date|date:"F d, Y" }}</p>
+          <p><strong>Role:</strong> {% if user.is_librarian %}Librarian{% else %}Patron{% endif %}</p>
+    
+          <!-- Upload form -->
+          <div class="upload-container">
+            <form action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ form.profile_picture }}
+              <button type="submit" class="upload-btn">Upload Profile Picture</button>
+            </form>
+          </div>
+    
+          <!-- User Reviews -->
+          <hr style="margin: 30px 0;">
+          {% if user_reviews %}
+            <h3>Your Reviews</h3>
+            <div style="text-align: left;">
+              {% for review in user_reviews %}
+                <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
+                  <strong>{{ review.movie.title }}</strong>
+                  <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
+                  <p style="margin: 0;">{{ review.review }}</p>
+    
+                  <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'home-patron' %}">
+                    <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p>You haven't written any reviews yet.</p>
+          {% endif %}
+
+          <!-- Sign out -->
+          <p style="margin-top: 15px;">Click here to <a href="/sign-out">Sign out</a></p>
+        </div>
       {% else %}
-      <div>
-        <p>No user data detected.</p>
-        <p>Click here to <a href="/login"> return to the login page.</a></p>
-      </div>
+        <div>
+          <p>No user data detected.</p>
+          <p>Click here to <a href="/login">return to the login page.</a></p>
+        </div>
       {% endif %}
-    </div>
+    </div>    
     {% include 'moviesite/footer.html' %}
   </body>
 </html>

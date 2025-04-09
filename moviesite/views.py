@@ -326,17 +326,10 @@ def get_logged_in_user(request):
         return None
 
 def get_user_role(request):
-    user_data = request.session.get('user_data')
-    user_role = None
-
-    if user_data:
-        email = user_data.get('email', '')
-        if 'librarian' in email:
-            user_role = 'librarian'
-        else:
-            user_role = 'patron'
-    
-    return user_role
+    user = get_logged_in_user(request)
+    if not user:
+        return None
+    return "librarian" if user.is_librarian else "patron"
 
 def home_patron(request):
     user = get_or_create_user(request)

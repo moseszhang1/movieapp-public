@@ -90,11 +90,11 @@
     {% include 'moviesite/librarian_navbar.html' %}
 
     <div class="container">
-      {% if request.session.user_data %}
+      {% if user %}
         <div class="profile-section">
           <!-- Profile picture -->
-          {% if request.session.profile_picture_url %}
-            <img src="{{ request.session.profile_picture_url }}" alt="User picture" />
+          {% if user.profile_picture_url %}
+            <img src="{{ user.profile_picture_url }}" alt="User picture" />
           {% else %}
             <p>No profile picture uploaded yet.</p>
           {% endif %}

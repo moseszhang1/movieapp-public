@@ -249,7 +249,6 @@ def auth_receiver_patron(request):
     """
     Google calls this URL after the user has signed in with their Google account.
     """
-    print('Inside')
     token = request.POST['credential']
 
     try:
@@ -261,7 +260,24 @@ def auth_receiver_patron(request):
 
     # In a real app, I'd also save any new user here to the database.
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
-    request.session['user_data'] = user_data
+    # Create or update user with defaults
+    user, created = User.objects.get_or_create(
+        email=user_data['email'],
+        defaults={
+            'first_name': user_data.get('given_name', ''),
+            'last_name': user_data.get('family_name', ''),
+            'join_date': timezone.now(),
+            'is_librarian': False
+        }
+    )
+
+    if not created:
+        # Make sure pre-migration users get updated fields
+        if user.join_date is None:
+            user.join_date = timezone.now()
+        if user.is_librarian is None:
+            user.is_librarian = False
+        user.save()
 
     return redirect('home-patron')
 
@@ -270,7 +286,6 @@ def auth_receiver_librarian(request):
     """
     Google calls this URL after the user has signed in with their Google account.
     """
-    print('Inside')
     token = request.POST['credential']
 
     try:
@@ -283,6 +298,23 @@ def auth_receiver_librarian(request):
     # In a real app, I'd also save any new user here to the database.
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
     request.session['user_data'] = user_data
+
+    user, created = User.objects.get_or_create(
+        email=user_data['email'],
+        defaults={
+            'first_name': user_data.get('given_name', ''),
+            'last_name': user_data.get('family_name', ''),
+            'join_date': timezone.now(),
+            'is_librarian': True
+        }
+    )
+
+    if not created:
+        if user.join_date is None:
+            user.join_date = timezone.now()
+        if user.is_librarian is None:
+            user.is_librarian = True
+        user.save()
 
     return redirect('home-librarian')
 

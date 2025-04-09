@@ -97,6 +97,27 @@ def request_rental(request, movie_id):
 
         return redirect('movie-details', id=movie_id) 
 
+def edit_movie(request, id):
+    movie = get_object_or_404(Movie, pk=id)
+
+    if request.method == 'POST':
+        form = MovieForm(request.POST, instance=movie)
+        if form.is_valid():
+            form.save()
+            return redirect('movie-details', id=movie.movie_id)  
+    else:
+        form = MovieForm(instance=movie)
+
+    return render(request, 'moviesite/edit_movie.html', {'form': form, 'movie': movie})
+
+def delete_movie(request, id):
+    movie = get_object_or_404(Movie, pk=id)
+
+    if request.method == 'POST':
+        movie.delete()
+        return redirect('home-librarian')  # Redirect to the librarian home page
+
+    return redirect('collections-homepage', id=id) 
 
 def home_patron(request):
     user_data = request.session.get('user_data')

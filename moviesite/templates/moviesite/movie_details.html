@@ -266,7 +266,6 @@
                         <p><strong>Location:</strong> {{ movie.location }}</p>
                     </div>
                     <div class="buttons">
-                        {% if user_role == 'patron' %}
                         <form method="post" action="{% url 'request_rental' movie.movie_id %}">
                             {% csrf_token %}
                             <div class="form-group">
@@ -274,12 +273,16 @@
                                 <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" required>
                             </div>
                             <button type="submit" class="btn btn-primary">Rent</button>
-                        </form>
-                        {% endif %}                        
+                        </form>                      
                     </div>
                     <div class="buttons">
-                        <a href="#" class="btn btn-success">Save</a>
-                        <a href="#" class="btn btn-danger">Remove</a>
+                        {% if user_role == 'librarian' %}
+                            <a href="{% url 'edit-movie' movie.movie_id %}" class="btn btn-warning">Edit</a>
+                            <form method="POST" action="{% url 'delete-movie' id=movie.movie_id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             

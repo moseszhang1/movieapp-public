@@ -4,7 +4,7 @@ from django.utils import timezone
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
    last_name = models.CharField(max_length=100)
-   email = models.EmailField(unique=True) #email field with unique constraint
+   email = models.EmailField(unique=True, null=True) #email field with unique constraint; allow null temporarily
 #  creation_date = models.DateTimeField(default=timezone.now) #date when the user was created
 #  is_librarian = models.BooleanField(default=False) #boolean field to check if the user is a librarian or not
    profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field

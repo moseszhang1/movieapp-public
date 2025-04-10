@@ -46,7 +46,6 @@ urlpatterns = [
     path('requests/<int:rental_id>/reject/', views.reject_rental, name='reject_rental'),
     path('rent/<int:movie_id>/', views.request_rental, name='request_rental'),
     path('return/<int:rental_id>/', views.end_immediately, name='return_movie'),
-    path('rented-movies/', views.rented_movies, name='rented-movies'),
     path('edit-movie/<int:id>/', views.edit_movie, name='edit-movie'),
     path('delete-movie/<int:id>/', views.delete_movie, name='delete-movie'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

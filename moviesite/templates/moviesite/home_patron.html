@@ -8,21 +8,31 @@
       body {
         font-family: Arial, sans-serif;
         background-color: #f4f4f4;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
         margin: 0;
+        padding-top: 100px; /* reserve space for the fixed navbar */
       }
 
       .container {
         background-color: white;
         padding: 20px;
+        max-width: 800px;
+        margin: 0 auto 40px auto;
         border-radius: 10px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         text-align: center;
       }
 
+      .profile-section {
+        flex: 0 0 auto;
+      }
+
+      .review-section {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        margin-top: 20px;
+        padding-right: 10px;
+      }
+      
       img {
         border-radius: 50%;
         width: 100px;
@@ -65,66 +75,104 @@
       .upload-btn:hover {
         background-color: #0056b3;
       }
+
+      .card-box {
+        background-color: #f9f9f9;
+        padding: 15px 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
     </style>
   </head>
 
   <body>
     {% include 'moviesite/patron_navbar.html' %}
+
     <div class="container">
-      {% if request.session.user_data %}
-      <div>
-        <p>Hi {{ request.session.user_data.given_name }} 🙂</p>
-        <p>You are a patron.</p>
-        <p>Your email is {{ request.session.user_data.email }}</p>
-        <!-- display the user's profile picture from session if available -->
-        {% if request.session.profile_picture_url %}
-          <img src="{{ request.session.profile_picture_url }}" alt="User picture" />
-        {% else %}
-          <p>No profile picture uploaded yet.</p>
-        {% endif %}
-
-        <p>Click here to <a href="/sign-out">Sign out</a></p>
-
-        <!-- Profile Picture Upload Form -->
-        <div class="upload-container">
-          <form action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-<!--            <label for="profile_picture">Upload a profile picture:</label>-->
-<!--            <input type="file" name="profile_picture" accept="image/*" required />-->
-            {{ form.profile_picture }}
-            <button type="submit" class="upload-btn">Upload</button>
-          </form>
-        </div>
-
-        {% if user_reviews %}
-          <h3>Your Reviews</h3>
-          <div style="text-align: left;">
-            {% for review in user_reviews %}
-              <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
-                <strong>{{ review.movie.title }}</strong>
-                <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
-                <p style="margin: 0;">{{ review.review }}</p>
-            
-                <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 5px;">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="{% url 'home-patron' %}">
-                  <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
-                </form>
-              </div>
-            {% endfor %}                   
+      {% if user %}
+        <div class="profile-section">
+          <!-- Profile picture -->
+          {% if user.profile_picture_url %}
+            <img src="{{ user.profile_picture_url }}" alt="User picture" />
+          {% else %}
+            <p>No profile picture uploaded yet.</p>
+          {% endif %}
+    
+          <!-- User greeting and profile -->
+          <p>Hi {{ user.first_name }} {{ user.last_name }} 🙂</p>
+          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p><strong>Join Date:</strong> {{ user.join_date|date:"F d, Y" }}</p>
+          <p><strong>Role:</strong> {% if user.is_librarian %}Librarian{% else %}Patron{% endif %}</p>
+    
+          <!-- Upload form -->
+          <div class="upload-container">
+            <form id="uploadForm" action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ form.profile_picture }}
+            </form>
           </div>
-        {% else %}
-          <p>You haven't written any reviews yet.</p>
-        {% endif %}   
+    
+          <script>
+            const input = document.querySelector('input[type="file"]');
+            if (input) {
+              input.addEventListener('change', function () {
+                if (input.files.length > 0) {
+                  document.getElementById('uploadForm').submit();
+                }
+              });
+            }
+          </script>
+        </div>
+    
+        <hr>
+        <h3>Your Current Rentals</h3>
+        <p class="text-muted">These are the movies you’re currently renting.</p>
+        <div style="text-align: left;">
+          {% if rented_movies %}
+            {% for rented in rented_movies %}
+              <div class="card-box">
+                <strong>{{ rented.movie.title }}</strong>
+                <p>Rental Date: {{ rented.rental_date|date:"F d, Y" }}</p>
+                <p>Return Date: {{ rented.return_date|date:"F d, Y" }}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>You have no active rentals at the moment.</p>
+          {% endif %}
+        </div>             
 
-      </div>
+        <div class="review-section">
+          <hr>
+          {% if user_reviews %}
+            <h3>Your Reviews</h3>
+            <div style="text-align: left;">
+              {% for review in user_reviews %}
+                <div class="card-box">
+                  <strong>{{ review.movie.title }}</strong>
+                  <p style="margin: 0;">Rating: {{ review.rating|floatformat:1 }} &#9733;</p>
+                  <p style="margin: 0;">{{ review.review }}</p>
+                  <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'home-patron' %}">
+                    <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>            
+          {% else %}
+            <p>You haven't written any reviews yet.</p>
+          {% endif %}
+          <p style="margin-top: 15px;">Click here to <a href="/sign-out">Sign out</a></p>
+        </div>
       {% else %}
-      <div>
-        <p>No user data detected.</p>
-        <p>Click here to <a href="/login">return to the login page.</a></p>
-      </div>
+        <div>
+          <p>No user data detected.</p>
+          <p>Click here to <a href="/login">return to the login page.</a></p>
+        </div>
       {% endif %}
-    </div>
+    </div>    
+
     {% include 'moviesite/footer.html' %}
   </body>
 </html>

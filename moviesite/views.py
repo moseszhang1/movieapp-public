@@ -5,7 +5,7 @@ from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
-import os
+import os, random
 from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, ReviewForm
 from django.shortcuts import render
 from .models import Collection, Movie, Collection, Review, User, Rental
@@ -210,6 +210,15 @@ def view_movie(request, id):
         'is_renting': is_renting,
         'someone_else_is_renting': someone_else_is_renting
     })
+
+def get_random_movie(request):
+    movie_ids = list(Movie.objects.values_list('movie_id', flat=True))
+    if (movie_ids):
+        random_id = random.choice(movie_ids)
+        return redirect('movie-details', id=random_id)
+    else: #if no movies exist - error handling
+        return redirect('collections_homepage')
+
 
 def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:

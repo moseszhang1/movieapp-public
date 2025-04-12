@@ -131,11 +131,14 @@
         <div style="text-align: left;">
           {% if rented_movies %}
             {% for rented in rented_movies %}
-              <div class="card-box">
-                <strong>{{ rented.movie.title }}</strong>
-                <p>Rental Date: {{ rented.rental_date|date:"F d, Y" }}</p>
-                <p>Return Date: {{ rented.return_date|date:"F d, Y" }}</p>
-                <p>Time Remaining: {{ rented.remaining_string }}</p>
+              <div class="card shadow-sm" style="margin-bottom: 15px;">
+                <div class="card-body">
+                  <h5 class="card-title">{{ rented.movie.title }}</h5>
+                  <p class="card-text">
+                    Rental Date: <strong>{{ rented.rental_date|date:"F d, Y" }}</strong><br />
+                    Return Date: <strong>{{ rented.return_date|date:"F d, Y" }}</strong>
+                  </p>
+                </div>
               </div>
             {% endfor %}
           {% else %}
@@ -149,10 +152,14 @@
         <div style="text-align: left;">
           {% if returned_rentals %}
             {% for returned in returned_rentals %}
-              <div class="card-box">
-                <strong>{{ returned.movie.title }}</strong>
-                <p>Rental Date: {{ returned.rental_date|date:"F d, Y" }}</p>
-                <p>Return Date: {{ returned.return_date|date:"F d, Y" }}</p>
+              <div class="card shadow-sm" style="margin-bottom: 15px;">
+                <div class="card-body">
+                  <h5 class="card-title">{{ returned.movie.title }}</h5>
+                  <p class="card-text">
+                    Rental Date: <strong>{{ returned.rental_date|date:"F d, Y" }}</strong><br />
+                    Return Date: <strong>{{ returned.return_date|date:"F d, Y" }}</strong>
+                  </p>
+                </div>
               </div>
             {% endfor %}
           {% else %}

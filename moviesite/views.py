@@ -302,6 +302,22 @@ def get_user_role(request):
         return None
     return "librarian" if user.is_librarian else "patron"
 
+def calculate_time_remaining_string(return_date):
+    remaining_td = return_date - timezone.now()
+    if remaining_td.total_seconds() > 0:
+        total_minutes = remaining_td.total_seconds() // 60
+        total_hours = total_minutes // 60
+        total_days = remaining_td.days
+
+        if total_days >= 1:
+            return f"{int(total_days)} day{'s' if total_days != 1 else ''} left"
+        elif total_hours >= 1:
+            return f"{int(total_hours)} hour{'s' if total_hours != 1 else ''} left"
+        else:
+            return f"{int(total_minutes)} minute{'s' if total_minutes != 1 else ''} left"
+    else:
+        return "Expired"
+
 def home_patron(request):
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
@@ -312,6 +328,8 @@ def home_patron(request):
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
+        for rental in rented_movies:
+            rental.remaining_string = calculate_time_remaining_string(rental.return_date)
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
@@ -319,7 +337,6 @@ def home_patron(request):
         'user_reviews': user_reviews,
         'rented_movies': rented_movies,
     })
-
 
 def home_librarian(request):
     user = get_or_create_user(request)
@@ -330,6 +347,8 @@ def home_librarian(request):
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
+        for rental in rented_movies:
+            rental.remaining_string = calculate_time_remaining_string(rental.return_date)
 
     return render(request, 'moviesite/home_librarian.html', {
         'form': form,

@@ -135,6 +135,7 @@
                 <strong>{{ rented.movie.title }}</strong>
                 <p>Rental Date: {{ rented.rental_date|date:"F d, Y" }}</p>
                 <p>Return Date: {{ rented.return_date|date:"F d, Y" }}</p>
+                <p>Time Remaining: {{ rented.remaining_string }}</p>
               </div>
             {% endfor %}
           {% else %}

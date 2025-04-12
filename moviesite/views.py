@@ -93,8 +93,8 @@ def approve_rental(request, rental_id):
         rental = get_object_or_404(Rental, pk=rental_id)
 
         # Prevent double approving a rental
-        if rental.movie.status == 'rented':
-            return HttpResponse("This movie has already been rented by someone else.")
+        if rental.status != 'pending':
+            return HttpResponse("This request is no longer pending.")
 
         rental.is_approved = True
         rental.status = 'rented'
@@ -219,7 +219,6 @@ def view_movie(request, id):
             review.save()
             return redirect('movie-details', id=movie.movie_id)
 
-    print(is_requesting, is_renting, someone_else_is_renting)
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,
         'review_form': review_form,

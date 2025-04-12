@@ -1,7 +1,7 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/hLqvXyMi)
 
 # To Run Locally
-1. Set `data-login_uri` to proper local deployment URI in `moviesite/templates/moviesite/login_librarian.html` and `moviesite/templates/moviesite/login_patron.html`
+1. You no longer have to set the `data-login_uri` (updated 4/11/25)
 
 2. Set `DEBUG=True` in `movierentals/settings.py`
 
@@ -35,7 +35,7 @@ python manage.py runserver
 7. Access locally at http://127.0.0.1:8000/
 
 # To Run Remotely
-1. Set `data-login_uri` to proper production deployment URI in `moviesite/templates/moviesite/login_librarian.html` and `moviesite/templates/moviesite/login_patron.html`
+1. You no longer have to set the `data-login_uri` (updated 4/11/25)
 
 2. Set `DEBUG=False` in `movierentals/settings.py`
 

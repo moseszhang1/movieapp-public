@@ -62,6 +62,11 @@ def rental_requests(request): #these are the requests that would show up on requ
             status='pending'
         ).exclude(id=rental.id).count()
 
+        if rental.return_date and rental.request_date:
+            rental.duration_days = (rental.return_date - rental.request_date).days
+        else:
+            rental.duration_days = "?"
+
     approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
     
     return render(request, 'moviesite/requests.html', {

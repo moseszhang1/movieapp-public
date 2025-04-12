@@ -104,6 +104,7 @@
               <h5 class="card-title">{{ rental.movie.title }}</h5>
               <p class="card-text">
                 Requested by: <strong>{{ rental.user }}</strong>
+                Requested Duration: <strong>{{ rental.duration_days }} day{{ rental.duration_days|pluralize }}</strong>
               </p>
               <div class="card-buttons">
                 <form method="post" action="{% url 'approve_rental' rental.id %}">

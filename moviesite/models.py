@@ -65,16 +65,17 @@ class Collection(models.Model):
 class Rental(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    rental_date = models.DateTimeField(null=True, blank=True)  # when librarian approves the request
-    return_date = models.DateTimeField()
     status = models.CharField(
         max_length=10,
         choices=[('pending', 'Pending'), ('rented', 'Rented'), ('returned', 'Returned')],
         default='pending'
     )
     is_approved = models.BooleanField(default=False)
-    request_date = models.DateTimeField(default=timezone.now) # when patron makes the request
-    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_rentals')
+    request_date = models.DateTimeField(default=timezone.now)   # When patron requests
+    request_duration_days = models.IntegerField(default=7)      # How many days patron requested
+    rental_date = models.DateTimeField(null=True, blank=True)   # When librarian approves
+    return_date = models.DateTimeField(null=True, blank=True)   # When the rental ends
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_rentals') # Librarian who approved
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.status})"

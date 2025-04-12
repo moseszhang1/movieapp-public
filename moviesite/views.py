@@ -73,11 +73,6 @@ def rental_requests(request): #these are the requests that would show up on requ
             status='pending'
         ).exclude(id=rental.id).count()
 
-        if rental.return_date and rental.request_date:
-            rental.duration_days = (rental.return_date - rental.request_date).days
-        else:
-            rental.duration_days = "?"
-
     approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
     for rental in approved_rentals:
         rental.remaining_string = calculate_time_remaining_string(rental.return_date)
@@ -104,6 +99,7 @@ def approve_rental(request, rental_id):
         rental.is_approved = True
         rental.status = 'rented'
         rental.rental_date = timezone.now()
+        rental.return_date = rental.rental_date + timezone.timedelta(days=rental.request_duration_days)
         rental.approved_by = user  
         rental.movie.status = 'rented'  
         rental.save()
@@ -155,9 +151,10 @@ def request_rental(request, movie_id):
         Rental.objects.create(
             movie=movie,
             user=user,
-            return_date=timezone.now() + timezone.timedelta(days=int(rental_period)),
+            request_duration_days=int(rental_period),
             status='pending',
             request_date=timezone.now(),
+            return_date=None
         )
 
         return redirect('movie-details', id=movie_id) 

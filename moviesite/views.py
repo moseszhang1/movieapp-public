@@ -213,8 +213,11 @@ def view_movie(request, id):
 
 def get_random_movie(request):
     movie_ids = list(Movie.objects.values_list('movie_id', flat=True))
-    random_id = random.choice(movie_ids)
-    return redirect('movie-details', id=random_id)
+    if (movie_ids):
+        random_id = random.choice(movie_ids)
+        return redirect('movie-details', id=random_id)
+    else: #if no movies exist - error handling
+        return redirect('collections_homepage')
 
 
 def add_movie(request):

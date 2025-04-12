@@ -33,12 +33,19 @@
         padding-right: 10px;
       }
       
-      img {
+      img.profile-pic {
         border-radius: 50%;
         width: 100px;
         height: 100px;
         object-fit: cover;
         margin-top: 10px;
+      }
+
+      img.movie-poster {
+        width: 90px;
+        height: 135px;
+        object-fit: cover;
+        margin-right: 15px;
       }
 
       p {
@@ -94,7 +101,7 @@
         <div class="profile-section">
           <!-- Profile picture -->
           {% if user.profile_picture_url %}
-            <img src="{{ user.profile_picture_url }}" alt="User picture" />
+            <img src="{{ user.profile_picture_url }}" alt="User picture" class="profile-pic" />
           {% else %}
             <p>No profile picture uploaded yet.</p>
           {% endif %}
@@ -132,14 +139,17 @@
           {% if rented_movies %}
             {% for rented in rented_movies %}
               <div class="card shadow-sm" style="margin-bottom: 15px;">
-                <div class="card-body">
-                  <h5 class="card-title">{{ rented.movie.title }}</h5>
-                  <p class="card-text">
-                    Rental Date: <strong>{{ rented.rental_date|date:"F d, Y" }}</strong><br />
-                    Return Date: <strong>{{ rented.return_date|date:"F d, Y" }}</strong>
-                  </p>
+                <div class="d-flex align-items-center">
+                  <img src="{{ rented.movie.image.url }}" alt="Movie poster" class="movie-poster">
+                  <div class="card-body p-2">
+                    <h5 class="card-title">{{ rented.movie.title }}</h5>
+                    <p class="card-text">
+                      Rental Date: <strong>{{ rented.rental_date|date:"F d, Y" }}</strong><br />
+                      Return Date: <strong>{{ rented.return_date|date:"F d, Y" }}</strong>
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </div>            
             {% endfor %}
           {% else %}
             <p>You have no active rentals at the moment.</p>
@@ -153,19 +163,22 @@
           {% if returned_rentals %}
             {% for returned in returned_rentals %}
               <div class="card shadow-sm" style="margin-bottom: 15px;">
-                <div class="card-body">
-                  <h5 class="card-title">{{ returned.movie.title }}</h5>
-                  <p class="card-text">
-                    Rental Date: <strong>{{ returned.rental_date|date:"F d, Y" }}</strong><br />
-                    Return Date: <strong>{{ returned.return_date|date:"F d, Y" }}</strong>
-                  </p>
+                <div class="d-flex align-items-center">
+                  <img src="{{ returned.movie.image.url }}" alt="Movie poster" class="movie-poster">
+                  <div class="card-body p-2">
+                    <h5 class="card-title">{{ returned.movie.title }}</h5>
+                    <p class="card-text">
+                      Rental Date: <strong>{{ returned.rental_date|date:"F d, Y" }}</strong><br />
+                      Return Date: <strong>{{ returned.return_date|date:"F d, Y" }}</strong>
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </div>  
             {% endfor %}
           {% else %}
             <p>No returned rentals yet.</p>
           {% endif %}
-        </div>     
+        </div>
 
         <div class="review-section">
           <hr>

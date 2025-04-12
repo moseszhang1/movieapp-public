@@ -30,6 +30,7 @@ urlpatterns = [
     path('add-collection-librarian', views.add_collection_librarian, name='add-collection-librarian'),
     path('add-movie', views.add_movie, name='add-movie'),
     path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
+    path('random-movie/', views.get_random_movie, name='random-movie'),
     path('edit-collection-patron/<int:collection_id>/', views.edit_collection_patron, name='edit-collection-patron'),
     path('delete-collection-patron/<int:collection_id>/', views.delete_collection_patron, name='delete-collection-patron'),
     path('patron-collections/', views.patron_collections, name='patron-collections'),

@@ -326,13 +326,16 @@ def home_librarian(request):
     form = UserProfileImageUploadForm()
 
     user_reviews = []
+    rented_movies = []
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
+        rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
 
     return render(request, 'moviesite/home_librarian.html', {
         'form': form,
         'user': user,
-        'user_reviews': user_reviews
+        'user_reviews': user_reviews,
+        'rented_movies': rented_movies
     })
 
 def user_profile_image_upload(request):

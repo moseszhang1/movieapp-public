@@ -183,30 +183,32 @@
 
         <div class="review-section">
           <hr>
-          {% if user_reviews %}
+            {% if user_reviews %}
             <h3>Your Reviews</h3>
             <div style="text-align: left;">
-              <div class="card shadow-sm" style="margin-bottom: 15px;">
-                <div class="d-flex align-items-center">
-                  <img src="{{ review.movie.image.url }}" alt="Movie poster" class="movie-poster">
-                  <div class="card-body p-2">
-                    <h5 class="card-title">{{ review.movie.title }}</h5>
-                    <p class="card-text">
-                      Rating: <strong>{{ review.rating|floatformat:1 }}</strong> &#9733;<br />
-                      {{ review.review }}
-                    </p>
-                    <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 10px;">
-                      {% csrf_token %}
-                      <input type="hidden" name="next" value="{% url 'home-patron' %}">
-                      <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
-                    </form>
+              {% for review in user_reviews %}
+                <div class="card shadow-sm" style="margin-bottom: 15px;">
+                  <div class="d-flex align-items-center">
+                    <img src="{{ review.movie.image.url }}" alt="Movie poster" class="movie-poster">
+                    <div class="card-body p-2">
+                      <h5 class="card-title">{{ review.movie.title }}</h5>
+                      <p class="card-text">
+                        Rating: <strong>{{ review.rating|floatformat:1 }}</strong> &#9733;<br />
+                        {{ review.review }}
+                      </p>
+                      <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 10px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'home-librarian' %}">
+                        <button type="submit" class="upload-btn" style="background-color: #dc3545;">Delete</button>
+                      </form>
+                    </div>
                   </div>
                 </div>
-              </div>
+              {% endfor %}
             </div>            
           {% else %}
             <p>You haven't written any reviews yet.</p>
-          {% endif %}
+          {% endif %}        
           <p style="margin-top: 15px;">Click here to <a href="/sign-out">Sign out</a></p>
         </div>
       {% else %}

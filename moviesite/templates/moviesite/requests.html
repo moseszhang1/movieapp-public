@@ -70,6 +70,17 @@
         margin-top: 10px;
       }
 
+      .card-link {
+        text-decoration: none;
+        color: inherit;
+      }
+      .card-link .card-text {
+        font-weight: normal;
+      }
+      .card-link .card-text strong {
+        font-weight: bold;
+      }
+
       img.movie-poster {
         width: 90px;
         height: 135px;
@@ -106,33 +117,36 @@
         </p>
         <div class="scroll-area">
           {% for rental in rental_requests %}
-            <div class="card shadow-sm mb-3">
-              <div class="d-flex align-items-center">
-                <img src="{{ rental.movie.image.url }}" alt="Movie poster" class="movie-poster">
-                <div class="card-body p-2">
-                  <h5 class="card-title">{{ rental.movie.title }}</h5>
-                  <p class="card-text">
-                    Requested by: <strong>{{ rental.user }}</strong><br />
-                    Requested Duration: <strong>{{ rental.request_duration_days }} day{{ rental.request_duration_days|pluralize }}</strong>
-                  </p>                
-                  <div class="card-buttons d-flex gap-2">
-                    <form method="post" action="{% url 'approve_rental' rental.id %}">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-primary">Approve</button>
-                    </form>
-                    <form method="post" action="{% url 'reject_rental' rental.id %}">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-reject">Reject</button>
-                    </form>
-                  </div>
-                  {% if rental.other_requests_count > 0 %}
-                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">
-                      Approving this will reject {{ rental.other_requests_count }} other request{{ rental.other_requests_count|pluralize }} for this movie.
+            <a href="{% url 'movie-details' rental.movie.movie_id %}" class="card-link">
+              <div class="card shadow-sm mb-3">
+                <div class="d-flex align-items-center">
+                  <img src="{{ rental.movie.image.url }}" alt="Movie poster" class="movie-poster">
+                  <div class="card-body p-2">
+                    <h5 class="card-title">{{ rental.movie.title }}</h5>
+                    <p class="card-text">
+                      Requested by: <strong>{{ rental.user }}</strong><br />
+                      Requested Duration: <strong>{{ rental.request_duration_days }} day{{ rental.request_duration_days|pluralize }}</strong>
                     </p>
-                  {% endif %}
+                  </div>
                 </div>
               </div>
+            </a>
+            <!-- Place buttons outside the link -->
+            <div class="card-buttons d-flex gap-2 mb-3">
+              <form method="post" action="{% url 'approve_rental' rental.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Approve</button>
+              </form>
+              <form method="post" action="{% url 'reject_rental' rental.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-reject">Reject</button>
+              </form>
             </div>
+            {% if rental.other_requests_count > 0 %}
+              <p class="text-muted" style="font-size: 13px; margin-top: -5px;">
+                Approving this will reject {{ rental.other_requests_count }} other request{{ rental.other_requests_count|pluralize }} for this movie.
+              </p>
+            {% endif %}          
           {% empty %}
             <div class="alert alert-info">No rental requests at the moment.</div>
           {% endfor %}
@@ -143,23 +157,28 @@
         <p class="text-muted">These are the items that have been approved and rented out.</p>
         <div class="scroll-area">
           {% for approved in approved_rentals %}
-            <div class="card shadow-sm mb-3">
-              <div class="d-flex align-items-center">
-                <img src="{{ approved.movie.image.url }}" alt="Movie poster" class="movie-poster">
-                <div class="card-body p-2">
-                  <h5 class="card-title">{{ approved.movie.title }}</h5>
-                  <p class="card-text">
-                    Rented by: <strong>{{ approved.user }}</strong><br />
-                    Rental Date: <strong>{{ approved.rental_date }}</strong><br />
-                    Return Date: <strong>{{ approved.return_date }}</strong><br />
-                    Remaining Duration: <strong>{{ approved.remaining_string }}</strong><br />
-                  </p>
-                  <form method="post" action="{% url 'return_movie' approved.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-primary">End Rental Period</button>
-                  </form>
+            <a href="{% url 'movie-details' approved.movie.movie_id %}" class="card-link">
+              <div class="card shadow-sm mb-3">
+                <div class="d-flex align-items-center">
+                  <img src="{{ approved.movie.image.url }}" alt="Movie poster" class="movie-poster">
+                  <div class="card-body p-2">
+                    <h5 class="card-title">{{ approved.movie.title }}</h5>
+                    <p class="card-text">
+                      Rented by: <strong>{{ approved.user }}</strong><br />
+                      Rental Date: <strong>{{ approved.rental_date }}</strong><br />
+                      Return Date: <strong>{{ approved.return_date }}</strong><br />
+                      Remaining Duration: <strong>{{ approved.remaining_string }}</strong><br />
+                    </p>
+                  </div>
                 </div>
               </div>
+            </a>
+            <!-- Place buttons outside the link -->
+            <div class="card-buttons d-flex gap-2 mb-3">
+              <form method="post" action="{% url 'return_movie' approved.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">End Rental Period</button>
+              </form>
             </div>
           {% empty %}
             <div class="alert alert-info">No approved rentals at the moment.</div>

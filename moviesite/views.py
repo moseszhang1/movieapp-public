@@ -52,7 +52,19 @@ def sign_out(request):
 
 # RENTALS
 
+def auto_close_expired_rentals():
+    now = timezone.now()
+    expired_rentals = Rental.objects.filter(status='rented', return_date__lt=now)
+
+    for rental in expired_rentals:
+        rental.status = 'returned'
+        rental.movie.status = 'available'
+        rental.save()
+        rental.movie.save()
+
 def rental_requests(request): #these are the requests that would show up on requests.html
+    auto_close_expired_rentals()
+
     rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
 
     # Annotate each with how many OTHER requests exist for the same movie
@@ -68,13 +80,15 @@ def rental_requests(request): #these are the requests that would show up on requ
             rental.duration_days = "?"
 
     approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
-    
+
     return render(request, 'moviesite/requests.html', {
         'rental_requests': rental_requests,
         'approved_rentals': approved_rentals,
     })
 
 def approve_rental(request, rental_id):
+    auto_close_expired_rentals()
+    
     user = get_or_create_user(request)
     if not user:
         return redirect('login')
@@ -120,6 +134,8 @@ def reject_rental(request, rental_id):
     return redirect('requests')
 
 def request_rental(request, movie_id):
+    auto_close_expired_rentals()
+
     if request.method == 'POST':
         movie = get_object_or_404(Movie, pk=movie_id)
         user = get_or_create_user(request)
@@ -170,6 +186,8 @@ def delete_movie(request, id):
     return redirect('collections-homepage', id=id) 
 
 def view_movie(request, id):
+    auto_close_expired_rentals()
+
     movie = Movie.objects.get(movie_id=id)
     user = get_or_create_user(request)
 
@@ -319,6 +337,8 @@ def calculate_time_remaining_string(return_date):
         return "Expired"
 
 def home_patron(request):
+    auto_close_expired_rentals()
+
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
 
@@ -339,6 +359,8 @@ def home_patron(request):
     })
 
 def home_librarian(request):
+    auto_close_expired_rentals()
+
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
 

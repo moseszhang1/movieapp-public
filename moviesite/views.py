@@ -320,10 +320,7 @@ def get_user_role(request):
 def calculate_time_remaining_string(return_date):
     if not return_date:
         return "Unknown"
-    remaining_td = return_date - timezone.now()
-    ...
-
-
+    
     remaining_td = return_date - timezone.now()
     if remaining_td.total_seconds() > 0:
         total_minutes = remaining_td.total_seconds() // 60

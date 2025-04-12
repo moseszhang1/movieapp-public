@@ -320,7 +320,6 @@ def get_user_role(request):
 def calculate_time_remaining_string(return_date):
     if not return_date:
         return "Unknown"
-    
     remaining_td = return_date - timezone.now()
     if remaining_td.total_seconds() > 0:
         total_minutes = remaining_td.total_seconds() // 60
@@ -350,7 +349,10 @@ def home_patron(request):
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
         for rental in rented_movies:
-            rental.remaining_string = calculate_time_remaining_string(rental.return_date)
+            rental.remaining_string = (
+                calculate_time_remaining_string(rental.return_date)
+                if rental.return_date else "Unknown"
+            )
         returned_rentals = Rental.objects.filter(user=user, status='returned').select_related('movie')
 
     return render(request, 'moviesite/home_patron.html', {

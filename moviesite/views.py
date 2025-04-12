@@ -344,18 +344,21 @@ def home_patron(request):
 
     user_reviews = []
     rented_movies = []
+    returned_rentals = []
 
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
         for rental in rented_movies:
             rental.remaining_string = calculate_time_remaining_string(rental.return_date)
+        returned_rentals = Rental.objects.filter(user=user, status='returned').select_related('movie')
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
         'user': user,
         'user_reviews': user_reviews,
         'rented_movies': rented_movies,
+        'returned_rentals': returned_rentals
     })
 
 def home_librarian(request):
@@ -366,17 +369,20 @@ def home_librarian(request):
 
     user_reviews = []
     rented_movies = []
+    returned_rentals = []
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
         for rental in rented_movies:
             rental.remaining_string = calculate_time_remaining_string(rental.return_date)
+        returned_rentals = Rental.objects.filter(user=user, status='returned').select_related('movie')
 
     return render(request, 'moviesite/home_librarian.html', {
         'form': form,
         'user': user,
         'user_reviews': user_reviews,
-        'rented_movies': rented_movies
+        'rented_movies': rented_movies,
+        'returned_rentals': returned_rentals
     })
 
 def user_profile_image_upload(request):

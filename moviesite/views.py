@@ -66,9 +66,8 @@ def rental_requests(request): #these are the requests that would show up on requ
     auto_close_expired_rentals()
 
     rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
-
-    # Annotate each with how many OTHER requests exist for the same movie
     for rental in rental_requests:
+        # Annotate each with how many OTHER requests exist for the same movie
         rental.other_requests_count = Rental.objects.filter(
             movie=rental.movie,
             status='pending'
@@ -80,6 +79,8 @@ def rental_requests(request): #these are the requests that would show up on requ
             rental.duration_days = "?"
 
     approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
+    for rental in approved_rentals:
+        rental.remaining_string = calculate_time_remaining_string(rental.return_date)
 
     return render(request, 'moviesite/requests.html', {
         'rental_requests': rental_requests,

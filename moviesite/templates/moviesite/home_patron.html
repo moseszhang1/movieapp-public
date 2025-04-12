@@ -145,7 +145,8 @@
                     <h5 class="card-title">{{ rented.movie.title }}</h5>
                     <p class="card-text">
                       Rental Date: <strong>{{ rented.rental_date|date:"F d, Y" }}</strong><br />
-                      Return Date: <strong>{{ rented.return_date|date:"F d, Y" }}</strong>
+                      Return Date: <strong>{{ rented.return_date|date:"F d, Y" }}</strong><br />
+                      Remaining Duration: <strong>{{ rented.remaining_string }}</strong><br />
                     </p>
                   </div>
                 </div>
@@ -157,7 +158,7 @@
         </div>             
 
         <hr>
-        <h3>Rental History</h3>
+        <h3>Your Past Rentals</h3>
         <p class="text-muted">These are the movies you've returned.</p>
         <div style="text-align: left;">
           {% if returned_rentals %}

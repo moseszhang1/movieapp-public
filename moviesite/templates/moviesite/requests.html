@@ -151,7 +151,8 @@
                   <p class="card-text">
                     Rented by: <strong>{{ approved.user }}</strong><br />
                     Rental Date: <strong>{{ approved.rental_date }}</strong><br />
-                    Return Date: <strong>{{ approved.return_date }}</strong>
+                    Return Date: <strong>{{ approved.return_date }}</strong><br />
+                    Remaining Duration: <strong>{{ approved.remaining_string }}</strong><br />
                   </p>
                   <form method="post" action="{% url 'return_movie' approved.id %}">
                     {% csrf_token %}

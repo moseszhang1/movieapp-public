@@ -131,27 +131,35 @@
         <h3>Approved Rentals</h3>
         <p class="text-muted">These are the items that have been approved and rented out.</p>
         <div class="scroll-area">
+          
+          
+          
           {% for approved in approved_rentals %}
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">{{ approved.movie.title }}</h5>
-              <p class="card-text">
-                Rented by: <strong>{{ approved.user }}</strong><br />
-                Rental Date: <strong>{{ approved.rental_date }}</strong><br />
-                Return Date: <strong>{{ approved.return_date }}</strong><br />
-              </p>
-              <div class="card-buttons">
-                <form method="post" action="{% url 'return_movie' approved.id %}">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-primary">End Rental Period</button>
-                </form>
+
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h5 class="card-title">{{ approved.movie.title }}</h5>
+                <p class="card-text">
+                  Rented by: <strong>{{ approved.user }}</strong><br />
+                  Rental Date: <strong>{{ approved.rental_date }}</strong><br />
+                  Return Date: <strong>{{ approved.return_date }}</strong><br />
+                  {% with remaining=approved.return_date|timeuntil %}
+                    Time Remaining: <strong>{{ remaining }}</strong><br />
+                  {% endwith %}
+                </p>
+                <div class="card-buttons">
+                  <form method="post" action="{% url 'return_movie' approved.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">End Rental Period</button>
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+
           {% empty %}
           <div class="alert alert-info">No approved rentals at the moment.</div>
           {% endfor %}
-        </div>
+        </div> 
       </div>
     </div>
     {% include 'moviesite/footer.html' %}

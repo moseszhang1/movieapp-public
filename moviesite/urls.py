@@ -6,8 +6,6 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('', views.index, name='index'),
     path('login/', views.login, name='login'),
-    path('login-patron/', views.login_patron, name='login-patron'),
-    path('login-librarian/', views.login_librarian, name='login-librarian'),
 
     # home pages for patron and librarian
     # this is where users are ultimately redirected to after logging in
@@ -17,13 +15,11 @@ urlpatterns = [
 
     path('sign-out/', views.sign_out, name='sign_out'),
 
-    # the two following urls are auth receivers for the login process
-    # upon login in using google, the app first redirects to these
-    # the pages save user data into the current session and redirects directly to home pages
-    # you can access these in html using request.session.user_data (check home_librarian.html for examples)
-    path('auth-receiver-patron/', views.auth_receiver_patron, name='auth-receiver-patron'),
-    path('auth-receiver-librarian/', views.auth_receiver_librarian, name='auth-receiver-librarian'),
-
+    # the following url is the auth receiver for the login process
+    # upon login in using google, the app first redirects to this
+    # the page save user data into the current session and redirects directly to home pages
+    # you can access this in html using request.session.user_data (check home_librarian.html for examples)
+    path('auth-receiver/', views.auth_receiver, name='auth-receiver'),
 
     # this url leads to the collections homepage 
     # this page can be seen by both users and non-users

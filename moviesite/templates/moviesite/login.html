@@ -53,9 +53,42 @@
     {% include 'moviesite/home_navbar.html' %}
     <div class="main-content">
         <div class="login-container">
-            <h1 class="login-title">Select Login Type</h1>
-            <a href="/login-patron" class="login-button">log in as patron</a>
-            <a href="/login-librarian" class="login-button">log in as librarian</a>
+            <h1 class="login-title">Log in with Google</h1>
+
+            <script src="https://accounts.google.com/gsi/client" async></script>
+            <div
+                id="g_id_onload"
+                data-client_id="801964082583-e04tma4r86r9o58mb6pg7n8frtk8ocgm.apps.googleusercontent.com"
+                data-context="signin"
+                data-ux_mode="popup"
+                data-login_uri=""
+                data-auto_prompt="false">
+            </div>
+            <div
+                class="g_id_signin"
+                data-type="standard"
+                data-shape="rectangular"
+                data-theme="outline"
+                data-text="signin_with"
+                data-size="large"
+                data-logo_alignment="center"
+                data-width="300">
+            </div>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const gIdOnloadDiv = document.getElementById("g_id_onload");
+                    if (gIdOnloadDiv) {
+                        // we don't have to manually set the login uri anymore!
+                        const hostname = window.location.hostname;
+                        const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+                        const loginUri = isLocal
+                            ? "http://localhost:8000/auth-receiver/"
+                            : "https://movierentals-23360a91dbb1.herokuapp.com/auth-receiver/";
+                        gIdOnloadDiv.setAttribute("data-login_uri", loginUri);
+                    }
+                });
+            </script>
         </div>
     </div>
 </body>

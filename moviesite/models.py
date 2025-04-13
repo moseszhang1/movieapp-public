@@ -36,7 +36,9 @@ class Movie(models.Model):
     def __str__(self):
         return self.title
     
-    
+def default_users_allowed():
+    return []
+
 class Collection(models.Model):
     PUBLIC = 'public'
     PRIVATE = 'private'
@@ -57,7 +59,7 @@ class Collection(models.Model):
         choices=VISIBILITY_CHOICES,
         default=PUBLIC,
     )
-    users_allowed = models.JSONField(default=list, blank=True)
+    users_allowed = models.JSONField(default=default_users_allowed, blank=True)
     movies = models.ManyToManyField(Movie, related_name="collection_to_movies")
 
     def __str__(self):

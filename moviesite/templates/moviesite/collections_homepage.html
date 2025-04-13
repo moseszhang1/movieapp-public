@@ -66,10 +66,12 @@
     <div class="collections-container">
         {% for collection in collections %}
             <br>
-            <div class="collections-title">{{ collection.title }}</div>
+            {% if collection.visibility == "public" %}
+                <div class="collections-title">{{ collection.title }}</div>
+            {% endif %}
             <div class="movies-row">
                 {% for movie in collection.filtered_movies %}
-                    {% if collection.visibility == "public" or request.session.user_data.email in collection.users_allowed %}
+                    {% if collection.visibility == "public" or request.session.user_data and request.session.user_data.email in collection.users_allowed %}
                         <a href="{% url 'movie-details' movie.movie_id %}">
                             <div class="movie-card">
                                 <div class="movie-title">{{ movie.title }}</div>
@@ -81,7 +83,7 @@
                                 {% endif %}
                             </div>
                         </a>
-                    {% else %}
+                    {% elif request.session.user_data %}
                         <a href="{% url 'request-collection' collection.id %}">
                             <div class="movie-card">
                                 <div class="movie-title">This is a private collection.</div>

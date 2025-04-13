@@ -57,11 +57,7 @@ class Collection(models.Model):
         choices=VISIBILITY_CHOICES,
         default=PUBLIC,
     )
-    users_allowed = ArrayField(
-        models.CharField(max_length=255),
-        default=list,
-        blank=True
-    )
+    users_allowed = models.JSONField(default=list, blank=True)
     movies = models.ManyToManyField(Movie, related_name="collection_to_movies")
 
     def __str__(self):

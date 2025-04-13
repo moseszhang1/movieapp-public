@@ -14,10 +14,5 @@ class Migration(migrations.Migration):
         migrations.RemoveField(
             model_name='collection',
             name='users_allowed',
-        ),
-        migrations.AddField(
-            model_name='collection',
-            name='users_allowed',
-            field=django.contrib.postgres.fields.ArrayField(base_field=models.CharField(max_length=255), blank=True, default=list, size=None),
-        ),
+        )
     ]

@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('moviesite', '0009_remove_collection_users_allowed'),
+        ('moviesite', '0008_merge_20250412_2229'),
     ]
 
     operations = [

@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.postgres.fields import ArrayField
 
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
@@ -35,7 +36,9 @@ class Movie(models.Model):
     def __str__(self):
         return self.title
     
-    
+def default_users_allowed():
+    return []
+
 class Collection(models.Model):
     PUBLIC = 'public'
     PRIVATE = 'private'
@@ -56,7 +59,7 @@ class Collection(models.Model):
         choices=VISIBILITY_CHOICES,
         default=PUBLIC,
     )
-    users_allowed = models.ManyToManyField('auth.User', blank=True, related_name='private_collections')
+    users_allowed = models.JSONField(default=default_users_allowed, blank=True)
     movies = models.ManyToManyField(Movie, related_name="collection_to_movies")
 
     def __str__(self):
@@ -97,3 +100,29 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.rating})"
+
+class CollectionRequest(models.Model):
+    reason = models.TextField()
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE)
+    patron = models.CharField(
+        max_length=255, 
+        default='no_user',
+    )
+    PENDING = 'pending'
+    ACCEPTED = 'accepted'
+    DENIED = 'denied'
+    
+    STATUS_CHOICES = [
+        (PENDING, 'Pending'),
+        (ACCEPTED, 'Accepted'),
+        (DENIED, 'Denied'),
+    ]
+
+    status = models.CharField(  
+        max_length=10,  # Add max_length
+        choices=STATUS_CHOICES,
+        default=PENDING,
+    )
+
+    class Meta:
+        unique_together = ('collection', 'patron')

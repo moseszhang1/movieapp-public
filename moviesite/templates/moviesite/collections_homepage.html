@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,20 +72,32 @@
     <div class="collections-container">
         {% for collection in collections %}
             <br>
-            <div class="collections-title">{{ collection.title }}</div>
+            {% if collection.visibility == "public" or request.session.user_data.email in collection.users_allowed %}
+                <div class="collections-title">{{ collection.title }}</div>
+            {% endif %}
             <div class="movies-row">
                 {% for movie in collection.filtered_movies %}
-                    <a href="{% url 'movie-details' movie.movie_id %}">
-                        <div class="movie-card">
-                            <div class="movie-title">{{ movie.title }}</div>
-                            <div class="rating-badge">{{ movie.rating }}</div>
-                            {% if movie.image and movie.image.url %}
-                                <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
-                            {% else %}
-                                <p>No image available</p>
-                            {% endif %}
-                        </div>
-                    </a>
+                    {% if collection.visibility == "public" or request.session.user_data and request.session.user_data.email in collection.users_allowed %}
+                        <a href="{% url 'movie-details' movie.movie_id %}">
+                            <div class="movie-card">
+                                <div class="movie-title">{{ movie.title }}</div>
+                                <div class="rating-badge">{{ movie.rating }}</div>
+                                {% if movie.image and movie.image.url %}
+                                    <img src="{{ movie.image.url }}" alt="{{ movie.title }}" class="movie-img">
+                                {% else %}
+                                    <p>No image available</p>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% elif request.session.user_data %}
+                        <a href="{% url 'request-collection' collection.id %}">
+                            <div class="movie-card">
+                                <div class="movie-title">This is a private collection.</div>
+                                <div class="movie-title">Click here to request access.</div>
+                                <br>
+                            </div>
+                        </a>
+                    {% endif %}
                 {% endfor %}
             </div>
         {% empty %}

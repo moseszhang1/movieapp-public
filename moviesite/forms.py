@@ -1,6 +1,6 @@
 # forms.py
 from django import forms
-from .models import Movie, User, Collection, CollectionRequest
+from .models import Movie, User, Collection, Review, CollectionRequest
 
 class MovieImageUploadForm(forms.ModelForm):
     class Meta:
@@ -50,3 +50,11 @@ class EditRequestForm(forms.ModelForm):
     class Meta:
         model = CollectionRequest
         fields = ['status']
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'review']
+        widgets = {
+            'rating': forms.NumberInput(attrs={'min': 1, 'max': 5, 'step': 1}),
+            'review': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Add review here...'}),
+        }

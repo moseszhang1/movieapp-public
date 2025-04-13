@@ -1,31 +1,32 @@
-<!-- home_navbar.html -->
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movie Site</title>
-    <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
-    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Site</title>
+  <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
+  <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
 </head>
-
-<body>
-    <nav class="navbar navbar-expand-lg fixed-top px-5" style="background-color: #406E48;">
-        <div class="container-fluid">
-            <div class="navbar-expand" id="navbarColor01">
-                <ul class="navbar-nav me-auto">
-                    <a class="nav-link active" style="padding-right: 3em;" href="/collections-homepage">Movies</a>
-                    <form method="get" action="{% url 'collections-homepage' %}" class="d-flex" style="padding-right: 3em;">
+<nav class="navbar navbar-expand-lg fixed-top px-5" style="background-color: #406E48;">
+    <div class="container-fluid">
+        <div class="navbar-expand" id="navbarColor01">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active text-white me-3" href="{% url 'collections-homepage' %}">Movies</a>
+                </li>
+                <li class="nav-item">
+                    <form method="get" action="{% url 'collections-homepage' %}" class="d-flex">
                         <input type="text" name="query" class="form-control" placeholder="Search movies..." value="{{ request.GET.query }}">
                         <button type="submit" class="btn btn-outline-light ms-2">Search</button>
                     </form>
-                </ul>
-            </div>
-            <div class="d-flex">
-                <a class="nav-link text-white" href="/login">Login</a>
-            </div>
+                </li>
+            </ul>
         </div>
-    </nav>
-</body>
-</html>
+        <div class="d-flex">
+            {% if request.session.user_data %}
+                <a class="nav-link text-white" href="{% url 'sign_out' %}">Log Out</a>
+            {% else %}
+                <a class="nav-link text-white" href="{% url 'login' %}">Log In</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

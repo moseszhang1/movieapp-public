@@ -2,6 +2,23 @@ from django.db import models
 from django.utils import timezone
 from django.contrib.postgres.fields import ArrayField
 
+class User(models.Model): 
+   first_name = models.CharField(max_length=100)
+   last_name = models.CharField(max_length=100)
+   email = models.EmailField(unique=True, null=True) #email field with unique constraint; allow null temporarily
+   join_date = models.DateTimeField(default=timezone.now) #date when the user was created
+   is_librarian = models.BooleanField(default=False) #boolean field to check if the user is a librarian or not
+   profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
+
+   def __str__(self):
+       return self.first_name + " " + self.last_name
+
+   @property
+   def profile_picture_url(self):
+       if self.profile_picture:
+           return self.profile_picture.url
+       return None  # Return None if no profile picture
+   
 class Movie(models.Model):
     title = models.CharField(max_length=100)
     movie_id = models.AutoField(primary_key=True) #primary key 
@@ -9,10 +26,12 @@ class Movie(models.Model):
     location = models.CharField(max_length=100)
     plot_description = models.TextField()
     image = models.ImageField(upload_to='images/movies/')  #stores movie images in a 'movies' folder in S3
-    rating = models.DecimalField(max_digits=3, decimal_places=2)
+    rating = models.DecimalField(max_digits=2, decimal_places=1) # official imdb rating (0.0 to 5.0)
     year_released = models.IntegerField()
     runtime = models.IntegerField()
     comments = models.TextField(null=True, blank=True)
+    rented_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)  # this is the PATRON who sends the request to the librarian
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_movies', null=True, blank=True)  # this is the LIBRARIAN who created the movie entry (take this in using the user's email)
 
     def __str__(self):
         return self.title
@@ -47,41 +66,39 @@ class Collection(models.Model):
 
     def __str__(self):
         return self.title
-
-class User(models.Model): 
-   first_name = models.CharField(max_length=100)
-   last_name = models.CharField(max_length=100)
-   profile_picture = models.ImageField(upload_to='images/profiles/', null=True, blank=True)  #profile picture field
-
-   def __str__(self):
-       return self.first_name + " " + self.last_name
-
-   @property
-   def profile_picture_url(self):
-       if self.profile_picture:
-           return self.profile_picture.url
-       return None  # Return None if no profile picture
-   
+    
 class Rental(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    rental_date = models.DateTimeField(default=timezone.now)
-    return_date = models.DateTimeField()
     status = models.CharField(
-        max_length=10,  # Add max_length
-        choices=[('rented', 'Rented'), ('returned', 'Returned')],
-        default='rented'
+        max_length=10,
+        choices=[('pending', 'Pending'), ('rented', 'Rented'), ('returned', 'Returned')],
+        default='pending'
     )
+    is_approved = models.BooleanField(default=False)
+    request_date = models.DateTimeField(default=timezone.now)   # When patron requests
+    request_duration_days = models.IntegerField(default=7)      # How many days patron requested
+    rental_date = models.DateTimeField(null=True, blank=True)   # When librarian approves
+    return_date = models.DateTimeField(null=True, blank=True)   # When the rental ends
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_rentals') # Librarian who approved
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.status})"
 
+class Notification(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"To: {self.user} - {self.message[:50]}"
 
 class Review(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     review = models.TextField()
-    rating = models.DecimalField(max_digits=3, decimal_places=2)
+    rating = models.DecimalField(max_digits=2, decimal_places=1) # individual user rating (0.0 to 5.0)
 
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.rating})"

@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Movie</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            margin-top: 150px; 
+        }
+        .card {
+            width: 30rem;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            transition: transform 0.2s ease-in-out;
+            opacity: 0.75;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-body {
+            padding: 2.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-custom {
+            display: block;
+            background-color: #406E48;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 1rem;
+            margin-top: 1rem;
+            transition: background-color 0.2s ease;
+        }
+        .btn-custom:hover {
+            background-color: #355a3b;
+            color: white;
+        }
+        .btn-secondary {
+            margin-top: 0.5rem;
+        }
+        textarea {
+            width: 100%;
+            height: 5rem;
+            resize: vertical;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'moviesite/librarian_navbar.html' %}
+
+    <div class="card-container">
+        <div class="card shadow-lg">
+            <div class="card-body">
+                <h3>Edit Movie: {{ movie.title }}</h3>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+                        {{ form.location }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.plot_description.id_for_label }}" class="form-label">Plot Description</label>
+                        {{ form.plot_description }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.image.id_for_label }}" class="form-label">Image</label>
+                        {{ form.image }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.rating.id_for_label }}" class="form-label">IMDb Rating</label>
+                        {{ form.rating }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.year_released.id_for_label }}" class="form-label">Year Released</label>
+                        {{ form.year_released }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.runtime.id_for_label }}" class="form-label">Runtime (minutes)</label>
+                        {{ form.runtime }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.comments.id_for_label }}" class="form-label">Comments</label>
+                        {{ form.comments }}
+                    </div>
+
+                    <button type="submit" class="btn-custom">Save Changes</button>
+                    <a href="{% url 'movie-details' movie.movie_id %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% include 'moviesite/footer.html' %}
+</body>
+</html>

@@ -61,7 +61,13 @@
     </style>
 </head>
 <body>
-    {% include 'moviesite/home_navbar.html' %}
+    {% if user_role == 'patron' %}
+        {% include 'moviesite/patron_navbar.html' %}
+    {% elif user_role == 'librarian' %}
+        {% include 'moviesite/librarian_navbar.html' %}
+    {% else %}
+        {% include 'moviesite/home_navbar.html' %}
+    {% endif %}
 
     <div class="collections-container">
         {% for collection in collections %}

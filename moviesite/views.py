@@ -52,24 +52,39 @@ def sign_out(request):
 
 # RENTALS
 
-def rental_requests(request): #these are the requests that would show up on requests.html
-    rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
+def auto_close_expired_rentals():
+    now = timezone.now()
+    expired_rentals = Rental.objects.filter(status='rented', return_date__lt=now)
 
-    # Annotate each with how many OTHER requests exist for the same movie
+    for rental in expired_rentals:
+        rental.status = 'returned'
+        rental.movie.status = 'available'
+        rental.save()
+        rental.movie.save()
+
+def rental_requests(request): #these are the requests that would show up on requests.html
+    auto_close_expired_rentals()
+
+    rental_requests = Rental.objects.filter(status='pending').select_related('movie', 'user')
     for rental in rental_requests:
+        # Annotate each with how many OTHER requests exist for the same movie
         rental.other_requests_count = Rental.objects.filter(
             movie=rental.movie,
             status='pending'
         ).exclude(id=rental.id).count()
 
     approved_rentals = Rental.objects.filter(status='rented').select_related('movie', 'user')
-    
+    for rental in approved_rentals:
+        rental.remaining_string = calculate_time_remaining_string(rental.return_date)
+
     return render(request, 'moviesite/requests.html', {
         'rental_requests': rental_requests,
         'approved_rentals': approved_rentals,
     })
 
 def approve_rental(request, rental_id):
+    auto_close_expired_rentals()
+    
     user = get_or_create_user(request)
     if not user:
         return redirect('login')
@@ -78,12 +93,13 @@ def approve_rental(request, rental_id):
         rental = get_object_or_404(Rental, pk=rental_id)
 
         # Prevent double approving a rental
-        if rental.movie.status == 'rented':
-            return HttpResponse("This movie has already been rented by someone else.")
+        if rental.status != 'pending':
+            return HttpResponse("This request is no longer pending.")
 
         rental.is_approved = True
         rental.status = 'rented'
         rental.rental_date = timezone.now()
+        rental.return_date = rental.rental_date + timezone.timedelta(days=rental.request_duration_days)
         rental.approved_by = user  
         rental.movie.status = 'rented'  
         rental.save()
@@ -115,6 +131,8 @@ def reject_rental(request, rental_id):
     return redirect('requests')
 
 def request_rental(request, movie_id):
+    auto_close_expired_rentals()
+
     if request.method == 'POST':
         movie = get_object_or_404(Movie, pk=movie_id)
         user = get_or_create_user(request)
@@ -133,9 +151,10 @@ def request_rental(request, movie_id):
         Rental.objects.create(
             movie=movie,
             user=user,
-            return_date=timezone.now() + timezone.timedelta(days=int(rental_period)),
+            request_duration_days=int(rental_period),
             status='pending',
             request_date=timezone.now(),
+            return_date=None
         )
 
         return redirect('movie-details', id=movie_id) 
@@ -165,6 +184,8 @@ def delete_movie(request, id):
     return redirect('collections-homepage', id=id) 
 
 def view_movie(request, id):
+    auto_close_expired_rentals()
+
     movie = Movie.objects.get(movie_id=id)
     user = get_or_create_user(request)
 
@@ -198,7 +219,6 @@ def view_movie(request, id):
             review.save()
             return redirect('movie-details', id=movie.movie_id)
 
-    print(is_requesting, is_renting, someone_else_is_renting)
     return render(request, 'moviesite/movie_details.html', {
         'movie': movie,
         'review_form': review_form,
@@ -306,37 +326,74 @@ def get_user_role(request):
         return None
     return "librarian" if user.is_librarian else "patron"
 
+def calculate_time_remaining_string(return_date):
+    if not return_date:
+        return "Unknown"
+    remaining_td = return_date - timezone.now()
+    if remaining_td.total_seconds() > 0:
+        total_minutes = remaining_td.total_seconds() // 60
+        total_hours = total_minutes // 60
+        total_days = remaining_td.days
+
+        if total_days >= 1:
+            return f"{int(total_days)} day{'s' if total_days != 1 else ''} left"
+        elif total_hours >= 1:
+            return f"{int(total_hours)} hour{'s' if total_hours != 1 else ''} left"
+        else:
+            return f"{int(total_minutes)} minute{'s' if total_minutes != 1 else ''} left"
+    else:
+        return "Expired"
+
 def home_patron(request):
+    auto_close_expired_rentals()
+
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
 
     user_reviews = []
     rented_movies = []
+    returned_rentals = []
 
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
         rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
+        for rental in rented_movies:
+            rental.remaining_string = (
+                calculate_time_remaining_string(rental.return_date)
+                if rental.return_date else "Unknown"
+            )
+        returned_rentals = Rental.objects.filter(user=user, status='returned').select_related('movie')
 
     return render(request, 'moviesite/home_patron.html', {
         'form': form,
         'user': user,
         'user_reviews': user_reviews,
         'rented_movies': rented_movies,
+        'returned_rentals': returned_rentals
     })
 
-
 def home_librarian(request):
+    auto_close_expired_rentals()
+
     user = get_or_create_user(request)
     form = UserProfileImageUploadForm()
 
     user_reviews = []
+    rented_movies = []
+    returned_rentals = []
     if user:
         user_reviews = Review.objects.filter(user=user).select_related('movie')
+        rented_movies = Rental.objects.filter(user=user, status='rented').select_related('movie')
+        for rental in rented_movies:
+            rental.remaining_string = calculate_time_remaining_string(rental.return_date)
+        returned_rentals = Rental.objects.filter(user=user, status='returned').select_related('movie')
 
     return render(request, 'moviesite/home_librarian.html', {
         'form': form,
         'user': user,
-        'user_reviews': user_reviews
+        'user_reviews': user_reviews,
+        'rented_movies': rented_movies,
+        'returned_rentals': returned_rentals
     })
 
 def user_profile_image_upload(request):

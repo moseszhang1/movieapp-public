@@ -1,6 +1,6 @@
 # forms.py
 from django import forms
-from .models import Movie, User, Collection
+from .models import Movie, User, Collection, CollectionRequest
 
 class MovieImageUploadForm(forms.ModelForm):
     class Meta:
@@ -39,3 +39,14 @@ class MovieForm(forms.ModelForm):
 
 class SearchForm(forms.Form):
     query = forms.CharField(label='Search', max_length=100, required=False)
+
+class RequestCollectionForm(forms.ModelForm):
+    class Meta:
+        model = CollectionRequest
+        fields = ['reason']
+
+
+class EditRequestForm(forms.ModelForm):
+    class Meta:
+        model = CollectionRequest
+        fields = ['status']

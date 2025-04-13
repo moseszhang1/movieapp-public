@@ -6,9 +6,10 @@ from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os
-from .forms import MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm
+from .forms import EditRequestForm, MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, RequestCollectionForm
 from django.shortcuts import render
-from .models import Collection, Movie, Collection
+from .models import Collection, CollectionRequest, Movie, Collection
+from django.db.models import Q
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -35,6 +36,27 @@ def add_collection(request):
 def view_movie(request, id):
     movie = Movie.objects.get(movie_id=id)
     return render(request, 'moviesite/movie_details.html', {'movie': movie})
+
+def request_collection(request, id):
+    user_data = request.session.get('user_data', {})
+    collection = get_object_or_404(Collection, pk=id)
+    if request.method == 'POST':
+        form = RequestCollectionForm(request.POST)
+        if form.is_valid():
+            req = form.save(commit=False)
+            req.patron = user_data.get('email', 'anonymous@example.com')
+            req.collection = collection
+            req.save()
+            # Must call save_m2m() after saving when using commit=False
+            form.save_m2m()
+            return redirect('home-patron')  # Redirect to the patron home page
+        else:
+            # If form is invalid, you can log errors or return them for debugging
+            return HttpResponse("Form is invalid: " + str(form.errors))
+    else:
+        form = RequestCollectionForm()
+    collection = Collection.objects.get(id=id)
+    return render(request, 'moviesite/request_collection.html', {'form': form, 'collection': collection})
 
 @csrf_exempt
 def auth_receiver_patron(request):
@@ -281,6 +303,21 @@ def patron_collections(request):
         'user_collections': user_collections
     })
 
+def patron_requests(request):
+    # Retrieve the user email from session
+    user_email = request.session.get('user_data', {}).get('email', None)
+    
+    if not user_email:
+        # If there's no email in the session, the user isn't logged in
+        return HttpResponseForbidden("You must be logged in to view your requests.")
+    
+    # Get all collections created by this user
+    patron_requests = CollectionRequest.objects.filter(patron=user_email)
+    
+    return render(request, 'moviesite/patron_requests.html', {
+        'patron_requests': patron_requests
+    })
+
 def librarian_collections(request):
     
     user_collections = Collection.objects.filter()
@@ -288,3 +325,44 @@ def librarian_collections(request):
     return render(request, 'moviesite/librarian_collections.html', {
         'user_collections': user_collections
     })
+
+def librarian_requests(request):
+    query = request.GET.get('q')
+    if query:
+        librarian_requests = CollectionRequest.objects.filter(
+            Q(collection__title__icontains=query) | 
+            Q(patron__icontains=query) | 
+            Q(status__icontains=query)
+        )
+    else:
+        librarian_requests = CollectionRequest.objects.all()
+
+    return render(request, 'moviesite/librarian_requests.html', {
+        'librarian_requests': librarian_requests
+    })
+
+def edit_request(request, request_id):
+    req = get_object_or_404(CollectionRequest, pk=request_id)
+    
+    if request.method == 'POST':
+        form = EditRequestForm(request.POST, instance=req)
+        if form.is_valid():
+            form.save()
+            collection = req.collection
+
+            # If status is accepted, add the patron to users_allowed
+            if req.status == CollectionRequest.ACCEPTED:
+                if req.patron not in collection.users_allowed:
+                    collection.users_allowed.append(req.patron)
+            # If status is any value other than accepted, remove the patron if present
+            else:
+                if req.patron in collection.users_allowed:
+                    collection.users_allowed.remove(req.patron)
+
+            collection.save()
+
+            return redirect('librarian-requests')
+    else:
+        form = EditRequestForm(instance=req)
+    
+    return render(request, 'moviesite/edit_request.html', {'form': form, 'request': req})

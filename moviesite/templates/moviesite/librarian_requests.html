@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>My Collections</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        .status {
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+        .btn-custom {
+            background-color: #406E48;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+        .btn-custom:hover {
+            background-color: #355a3b;
+        }
+        /* Dynamic color classes for status */
+        .status-pending {
+            background-color: orange;
+        }
+        .status-approved {
+            background-color: green;
+        }
+        .status-denied {
+            background-color: red;
+        }
+        .status-default {
+            background-color: #7ea1dd; /* fallback color */
+        }
+    </style>
+</head>
+<body>
+    {% include 'moviesite/patron_navbar.html' %}
+    
+    <div class="container mt-5">
+        <br>
+        <br>
+        <br>
+        <h2>Private Collection Access Requests</h2>
+        <br>
+        <!-- Search Form -->
+        <form method="get" class="mb-3">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Search requests..."
+                       value="{{ request.GET.q }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+        <br>
+
+        {% if librarian_requests %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Patron</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in librarian_requests %}
+                    <tr>
+                        <td>{{ request.collection.title }}</td>
+                        <td>{{ request.patron }}</td>
+                        <td>
+                            <!-- Dynamic status color -->
+                            <span class="status 
+                                {% if request.status|lower == 'pending' %}
+                                    status-pending
+                                {% elif request.status|lower == 'approved' %}
+                                    status-approved
+                                {% elif request.status|lower == 'denied' %}
+                                    status-denied
+                                {% else %}
+                                    status-default
+                                {% endif %}">
+                                {{ request.status }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn-custom" href="{% url 'edit-request' request.pk %}">Change Status</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You have no private requests yet.</p>
+        {% endif %}
+    </div>
+
+    {% include 'moviesite/footer.html' %}
+</body>
+</html>

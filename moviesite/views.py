@@ -254,12 +254,20 @@ def view_movie(request, id):
     })
 
 def get_random_movie(request):
-    movie_ids = list(Movie.objects.values_list('movie_id', flat=True))
-    if (movie_ids):
-        random_id = random.choice(movie_ids)
+    """Return one random movie that is *not* locked in a private collection."""
+    eligible_movies = (
+        Movie.objects
+             .exclude(collection_to_movies__visibility=Collection.PRIVATE)
+             .distinct()                       # avoid duplicates created by the join
+             .values_list('movie_id', flat=True)
+    )
+
+    if eligible_movies:
+        random_id = random.choice(list(eligible_movies))
         return redirect('movie-details', id=random_id)
-    else: #if no movies exist - error handling
-        return redirect('collections_homepage')
+
+    # no movies available → fall back gracefully
+    return redirect('collections_homepage')
 
 
 def add_movie(request):

@@ -72,7 +72,7 @@
     <div class="collections-container">
         {% for collection in collections %}
             <br>
-            {% if collection.visibility == "public" or request.session.user_data.email in collection.users_allowed %}
+            {% if collection.visibility == "public" or request.session.user_data %}
                 <div class="collections-title">{{ collection.title }}</div>
             {% endif %}
             <div class="movies-row">

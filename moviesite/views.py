@@ -22,25 +22,77 @@ def login(request):
     return render(request, 'moviesite/login.html')
 
 def request_collection(request, id):
+    # get session email (or fallback)
     user_data = request.session.get('user_data', {})
+    email = user_data.get('email', 'anonymous@example.com')
+
     collection = get_object_or_404(Collection, pk=id)
+
+    # Check for an existing "open" (pending) request
+    pending = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.PENDING
+    ).exists()
+
+    accepted = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.ACCEPTED
+    ).exists()
+
+    denied = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.DENIED
+    ).exists()
+
+    # If they already have a pending request, block any POST and skip form-creation
+    if pending:
+        if request.method == 'POST':
+            return HttpResponse("You already have a pending request for this collection.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+    elif accepted:
+        if request.method == 'POST':
+            return HttpResponse("Your request has already been accepted.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+    elif denied:
+        if request.method == 'POST':
+            return HttpResponse("Your request has been denied.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+
+    # No existing pending request → proceed as normal
     if request.method == 'POST':
         form = RequestCollectionForm(request.POST)
         if form.is_valid():
             req = form.save(commit=False)
-            req.patron = user_data.get('email', 'anonymous@example.com')
+            req.patron = email
             req.collection = collection
             req.save()
-            # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
-            return redirect('home-patron')  # Redirect to the patron home page
+            return redirect('home-patron')
         else:
-            # If form is invalid, you can log errors or return them for debugging
-            return HttpResponse("Form is invalid: " + str(form.errors))
+            return HttpResponse("Form is invalid: " + str(form.errors), status=400)
     else:
         form = RequestCollectionForm()
-    collection = Collection.objects.get(id=id)
-    return render(request, 'moviesite/request_collection.html', {'form': form, 'collection': collection})
+
+    return render(request, 'moviesite/request_collection.html', {
+        'form': form,
+        'collection': collection,
+        'already_requested': False,
+    })
 
 @csrf_exempt
 def auth_receiver(request):

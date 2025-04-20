@@ -12,12 +12,33 @@ class UserProfileImageUploadForm(forms.ModelForm):
         model = User
         fields = ['profile_picture']
 
-class PatronCollectionForm(forms.ModelForm):
+class _BaseCollectionForm(forms.ModelForm):
+    """
+    Shared logic for both Patron and Librarian forms.
+    Filters the <select multiple> so it only lists movies that are *not*
+    captured by someone else’s private collection (plus those already
+    attached to this instance while editing).
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        allowed_qs = Movie.objects.exclude(
+            collection_to_movies__visibility=Collection.PRIVATE
+        )                                   # ← no distinct yet
+
+        if self.instance.pk:
+            allowed_qs = allowed_qs | self.instance.movies.all()
+
+        allowed_qs = allowed_qs.distinct()
+
+        self.fields["movies"].queryset = allowed_qs
+
+class PatronCollectionForm(_BaseCollectionForm):
     class Meta:
         model = Collection
         fields = ['title', 'description', 'movies']
         
-class LibrarianCollectionForm(forms.ModelForm):
+class LibrarianCollectionForm(_BaseCollectionForm):
     class Meta:
         model = Collection
         fields = ['title', 'description', 'movies', 'visibility']

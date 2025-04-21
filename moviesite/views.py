@@ -493,28 +493,43 @@ def add_collection(request):
     return render(request, 'moviesite/add-collection.html')
 
 def collections_homepage(request):
-    form = SearchForm(request.GET)
+    form  = SearchForm(request.GET)
     query = request.GET.get('query', '')
 
-    # If there's a search query, filter by any Movie whose title contains the query
+    # 1) Build your collections list (filtered by movie title if there's a query)
     if query:
-        collections = Collection.objects.prefetch_related("movies").filter(
-            movies__title__icontains=query
-        ).distinct()
+        collections = (
+            Collection.objects
+                      .prefetch_related("movies")
+                      .filter(movies__title__icontains=query)
+                      .distinct()
+        )
     else:
         collections = Collection.objects.prefetch_related("movies").all()
 
-    # Attach a *separate* attribute for the filtered movies
+    # 2) Attach the per-collection filtered_movies
     for collection in collections:
         if query:
             collection.filtered_movies = collection.movies.filter(title__icontains=query)
         else:
             collection.filtered_movies = collection.movies.all()
 
+    # 3) Build the "all available movies" section:
+    #    exclude any movie that sits in a private collection
+    unprotected_movies = (
+        Movie.objects
+             .exclude(collection_to_movies__visibility=Collection.PRIVATE)
+             .distinct()
+    )
+    # Optionally also filter by the search query
+    if query:
+        unprotected_movies = unprotected_movies.filter(title__icontains=query)
+
     return render(request, 'moviesite/collections_homepage.html', {
-        'collections': collections,
-        'form': form,
-        'user_role': get_user_role(request)
+        'collections':        collections,
+        'form':               form,
+        'user_role':          get_user_role(request),
+        'unprotected_movies': unprotected_movies,
     })
 
 def edit_collection_patron(request, collection_id):

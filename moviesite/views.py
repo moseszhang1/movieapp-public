@@ -261,7 +261,6 @@ def get_random_movie(request):
     else: #if no movies exist - error handling
         return redirect('collections_homepage')
 
-
 def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
@@ -433,6 +432,17 @@ def user_profile_image_upload(request):
     if user and user.is_librarian:
         return redirect('home-librarian')
     return redirect('home-patron')
+
+def manage_users(request):
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can access this page.")
+
+    users = User.objects.all().order_by('join_date')
+
+    return render(request, 'moviesite/manage_users.html', {
+        'users': users,
+    })
 
 # REVIEWS
 
@@ -624,7 +634,6 @@ def librarian_collections(request):
     return render(request, 'moviesite/librarian_collections.html', {
         'user_collections': user_collections
     })
-
 
 def librarian_requests(request):
     query = request.GET.get('q')

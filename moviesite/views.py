@@ -3,11 +3,11 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.http import HttpResponse, HttpResponseForbidden
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os, random
 from .forms import EditRequestForm, MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, RequestCollectionForm, ReviewForm
-from django.shortcuts import render
 from .models import Collection, CollectionRequest, Movie, Collection, Review, User, Rental
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
@@ -444,10 +444,8 @@ def manage_users(request):
         'users': users,
     })
 
+@require_POST
 def promote_user(request, user_id):
-    if request.method != 'POST':
-        return
-
     user = get_logged_in_user(request)
     if not user or not user.is_librarian:
         return HttpResponseForbidden("Only librarians can promote users.")

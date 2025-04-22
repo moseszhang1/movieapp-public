@@ -444,6 +444,22 @@ def manage_users(request):
         'users': users,
     })
 
+def promote_user(request, user_id):
+    if request.method != 'POST':
+        return
+
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can promote users.")
+
+    target_user = get_object_or_404(User, pk=user_id)
+
+    if not target_user.is_librarian:
+        target_user.is_librarian = True
+        target_user.save()
+
+    return redirect('manage-users')
+
 # REVIEWS
 
 def delete_review(request, review_id):

@@ -521,6 +521,19 @@ def collections_homepage(request):
              .exclude(collection_to_movies__visibility=Collection.PRIVATE)
              .distinct()
     )
+
+    # 4) Build the "recommended movies" section:
+    #
+    user = get_logged_in_user(request)
+    recommended_movies = None
+
+    if user:
+        top_collection = get_user_top_collection_genre(user)
+        if top_collection:
+            matching_collections = Collection.objects.filter(title=top_collection, visibility=Collection.PUBLIC)
+            recommended_movies = Movie.objects.filter(collection_to_movies__in=matching_collections).distinct()
+        
+        
     # Optionally also filter by the search query
     if query:
         unprotected_movies = unprotected_movies.filter(title__icontains=query)
@@ -530,7 +543,22 @@ def collections_homepage(request):
         'form':               form,
         'user_role':          get_user_role(request),
         'unprotected_movies': unprotected_movies,
+        'recommended_movies': recommended_movies 
     })
+
+def get_user_top_collection_genre(user):
+    # Get the top genre rented by the user for recommendations based on past rentals
+    completed_rentals = Rental.objects.filter(user=user, status='returned').values_list('movie_id', flat=True)
+    
+    if not completed_rentals:
+        return None
+    
+    top_collection = Collection.objects.filter(movies__id__in=completed_rentals).annotate(match_count=Count('movies')).order_by('-match_count').first()
+    if top_collection:
+        return top_collection.title
+    
+    return None
+
 
 def edit_collection_patron(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)

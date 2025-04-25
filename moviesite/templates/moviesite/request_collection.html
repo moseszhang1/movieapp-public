@@ -57,23 +57,32 @@
 
 <div class="card-container">
     <div class="card shadow-lg">
-        <div class="card-body">
-            <h3>Request Collection Access: {{ collection.title }}</h3>
-            <form method="POST">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label for="id_reason">Reason For Request</label>
-                    {{ form.reason }}
-                </div>
-
-                <button type="submit" class="btn-custom">Request Access</button>
-            </form>
-            <br>
-            
-        </div>
+      <div class="card-body">
+        <h3>Request Collection Access: {{ collection.title }}</h3>
+  
+        {% if already_requested %}
+          <div class="alert alert-info mt-4">
+            You have already made a request to access this collection.
+            Your request has either been denied or a librarian has yet
+            to view it. You can check your request status by navigating
+            to "Private Requests" using the navbar.
+          </div>
+          <a href="{% url 'collections-homepage' %}" class="btn-custom">Click here to return to the movies page.</a>
+        {% else %}
+          <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="id_reason">Reason For Request</label>
+              {{ form.reason }}
+            </div>
+            <button type="submit" class="btn-custom mt-3">Request Access</button>
+          </form>
+        {% endif %}
+  
+      </div>
     </div>
-</div>
-
-{% include 'moviesite/footer.html' %}
-</body>
-</html>
+  </div>
+  
+  {% include 'moviesite/footer.html' %}
+  </body>
+  </html>

@@ -520,6 +520,10 @@ def add_collection_patron(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = user.email
+
+            if collection.visibility == Collection.PRIVATE:
+                collection.users_allowed.append(user.email)
+
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
@@ -538,6 +542,10 @@ def add_collection_librarian(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = user.email
+
+            if collection.visibility == Collection.PRIVATE:
+                collection.users_allowed.append(user.email)
+
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()

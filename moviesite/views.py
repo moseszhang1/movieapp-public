@@ -3,11 +3,11 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.http import HttpResponse, HttpResponseForbidden
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os, random
 from .forms import EditRequestForm, MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, RequestCollectionForm, ReviewForm
-from django.shortcuts import render
 from .models import Collection, CollectionRequest, Movie, Collection, Review, User, Rental
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
@@ -321,7 +321,6 @@ def get_random_movie(request):
     # no movies available → fall back gracefully
     return redirect('collections_homepage')
 
-
 def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
@@ -493,6 +492,31 @@ def user_profile_image_upload(request):
     if user and user.is_librarian:
         return redirect('home-librarian')
     return redirect('home-patron')
+
+def manage_users(request):
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can access this page.")
+
+    users = User.objects.all().order_by('join_date')
+
+    return render(request, 'moviesite/manage_users.html', {
+        'users': users,
+    })
+
+@require_POST
+def promote_user(request, user_id):
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can promote users.")
+
+    target_user = get_object_or_404(User, pk=user_id)
+
+    if not target_user.is_librarian:
+        target_user.is_librarian = True
+        target_user.save()
+
+    return redirect('manage-users')
 
 # REVIEWS
 
@@ -692,7 +716,6 @@ def librarian_collections(request):
     return render(request, 'moviesite/librarian_collections.html', {
         'user_collections': user_collections
     })
-
 
 def librarian_requests(request):
     query = request.GET.get('q')

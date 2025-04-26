@@ -239,7 +239,7 @@ def edit_movie(request, id):
     movie = get_object_or_404(Movie, pk=id)
 
     if request.method == 'POST':
-        form = MovieForm(request.POST, instance=movie)
+        form = MovieForm(request.POST, request.FILES, instance=movie)
         if form.is_valid():
             form.save()
             return redirect('movie-details', id=movie.movie_id)  

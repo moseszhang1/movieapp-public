@@ -78,8 +78,11 @@ class Collection(models.Model):
         """
         super().clean()
 
-        # Nothing to check until the instance has a PK or movies set
-        if not self.pk and not self.movies.exists():
+        if not self.pk:
+            return  # No need to validate if the collection isn't saved yet
+
+        # Refresh movies relationship to avoid stale/missing data
+        if not self.movies.exists():
             return
 
         # Movies picked for this collection **that are also in another

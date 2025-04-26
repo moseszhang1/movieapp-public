@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manage Users</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css" />
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding-top: 100px;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    table {
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      margin-top: 30px;
+      width: 100%;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    img.profile-pic {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .btn-promote {
+      background-color: #007bff;
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .btn-promote:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+
+<body>
+  {% include 'moviesite/librarian_navbar.html' %}
+
+  <div class="container">
+    <h2 class="mb-4 text-center">👥 Manage Users</h2>
+
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Profile</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Join Date</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>
+              {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile" class="profile-pic">
+              {% else %}
+                <div style="width:50px; height:50px; background-color: #ccc; border-radius: 50%; display: inline-block;"></div>
+              {% endif %}
+            </td>
+            <td>{{ user.first_name }} {{ user.last_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.join_date|date:"F d, Y" }}</td>
+            <td>
+              {% if user.is_librarian %}
+                <span class="badge bg-success">Librarian</span>
+              {% else %}
+                Patron 👤
+              {% endif %}
+            </td>
+            <td>
+              {% if not user.is_librarian %}
+                <form action="{% url 'promote-user' user.id %}" method="POST" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-promote">Promote</button>
+                </form>
+              {% else %}
+                Already Librarian
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center">No users found!</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'moviesite/footer.html' %}
+</body>
+</html>

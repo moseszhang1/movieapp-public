@@ -27,7 +27,7 @@ urlpatterns = [
     # this page can be seen by both users and non-users
     # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
-    #path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
+    path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection-patron', views.add_collection_patron, name='add-collection-patron'),
     path('add-collection-librarian', views.add_collection_librarian, name='add-collection-librarian'),
     path('add-movie', views.add_movie, name='add-movie'),

@@ -1,6 +1,8 @@
 # forms.py
 from django import forms
 from .models import Movie, User, Collection, Review, CollectionRequest
+from django.forms.widgets import FileInput
+
 
 class MovieImageUploadForm(forms.ModelForm):
     class Meta:
@@ -47,7 +49,7 @@ class MovieForm(forms.ModelForm):
     gallery_images = forms.ImageField(
         label="Additional Images",
         required=False,
-        widget=forms.ClearableFileInput(attrs={'multiple': True})
+        widget=FileInput(attrs={'multiple': True})
     )
     class Meta:
         model = Movie
@@ -57,6 +59,7 @@ class MovieForm(forms.ModelForm):
             'location', 
             'plot_description', 
             'image',
+            'gallery_images',
             'rating', 
             'year_released', 
             'runtime', 

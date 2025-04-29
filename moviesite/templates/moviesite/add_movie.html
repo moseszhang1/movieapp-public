@@ -82,10 +82,12 @@
                         <label for="{{ form.image.id_for_label }}" class="form-label">Image</label>
                         {{ form.image }}
                     </div>
+                    <!-- NEW: multiple extra images -->
                     <div class="mb-3">
-                        {{ form.gallery_images.label_tag }} <br>
-                        {{ form.gallery_images }}  <!-- Multiple file input for additional images -->
-                        <!-- This will render an <input type="file" multiple> for gallery images -->
+                        <label for="{{ form.gallery_images.id_for_label }}" class="form-label">
+                            {{ form.gallery_images.label }}
+                        </label>
+                        {{ form.gallery_images }}
                     </div>
                     <div class="mb-3">
                         <label for="{{ form.rating.id_for_label }}" class="form-label">IMDb Rating</label>

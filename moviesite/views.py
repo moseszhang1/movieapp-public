@@ -324,14 +324,13 @@ def get_random_movie(request):
     return redirect('collections_homepage')
 
 def add_movie(request):
-    if request.method == 'POST' and 'image' in request.FILES:
+    if request.method == 'POST': #and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
             movie = form.save()
-            gallery_files = request.FILES.getlist('gallery_images')
-            for file in gallery_files:
-                # Create a new MovieGalleryImage for each file
-                MovieGalleryImage.objects.create(movie=movie, image=file)
+            files = request.FILES.getlist('gallery_images')
+            for f in files:
+                MovieGalleryImage.objects.create(movie=movie, image=f)
             return redirect('home-librarian')  # Redirect to the librarian home page
         else:
             # If form is invalid, you can log errors or return them for debugging

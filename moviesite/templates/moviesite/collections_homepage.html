@@ -92,9 +92,9 @@
                     {% elif request.session.user_data %}
                         <a href="{% url 'request-collection' collection.id %}">
                             <div class="movie-card">
-                                <div class="movie-title">This is a private collection.</div>
+                                <div class="movie-title">This movie belongs to a private collection.</div>
+                                <img src="https://movierentals.s3.amazonaws.com/images/movies/private.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4RCAOPMIR6AL4KWD%2F20250429%2Fus-east-2%2Fs3%2Faws4_request&X-Amz-Date=20250429T040326Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=c45bb8d9222d6d212cf4e0f57664e42a68615abb581746a886e3070f77f3563a" alt="private-movie" class="movie-img">
                                 <div class="movie-title">Click here to request access.</div>
-                                <br>
                             </div>
                         </a>
                     {% endif %}

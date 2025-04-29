@@ -601,13 +601,16 @@ def collections_homepage(request):
         )
     else:
         collections = Collection.objects.prefetch_related("movies").all()
-
-
-
+    
     # 2) Attach the per-collection filtered_movies
     for collection in collections:
         if query:
-            collection.filtered_movies = collection.movies.filter(title__icontains=query)
+            # If the collection matched because of its own title (not just movie title),
+            # show all its movies. Otherwise, show only matching movies.
+            if query.lower() in collection.title.lower():
+                collection.filtered_movies = collection.movies.all()
+            else:
+                collection.filtered_movies = collection.movies.filter(title__icontains=query)
         else:
             collection.filtered_movies = collection.movies.all()
 

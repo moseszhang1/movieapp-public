@@ -7,12 +7,6 @@ class MovieImageUploadForm(forms.ModelForm):
         model = Movie
         fields = ['title', 'image']
 
-class MultipleMovieImagesForm(forms.Form):
-    images = forms.FileField(
-        widget=forms.ClearableFileInput(attrs={'multiple': True}),
-        label='Select one or more images'
-    )
-
 class UserProfileImageUploadForm(forms.ModelForm):
     class Meta:
         model = User
@@ -50,6 +44,11 @@ class LibrarianCollectionForm(_BaseCollectionForm):
         fields = ['title', 'description', 'movies', 'visibility']
 
 class MovieForm(forms.ModelForm):
+    extra_images = forms.FileField(
+        widget=forms.ClearableFileInput(attrs={'multiple': True}),
+        required=False,
+        label="Additional Images"
+    )
     class Meta:
         model = Movie
         fields = [

@@ -329,7 +329,12 @@ def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            movie = form.save(commit=False)
+            movie.created_by = user
+            movie.save()
+            # save extra images
+            for img in request.FILES.getlist('extra_images'):
+                MovieImage.objects.create(movie=movie, image=img)
             return redirect('home-librarian')  # Redirect to the librarian home page
         else:
             # If form is invalid, you can log errors or return them for debugging

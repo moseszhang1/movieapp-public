@@ -7,6 +7,12 @@ class MovieImageUploadForm(forms.ModelForm):
         model = Movie
         fields = ['title', 'image']
 
+class MultipleMovieImagesForm(forms.Form):
+    images = forms.FileField(
+        widget=forms.ClearableFileInput(attrs={'multiple': True}),
+        label='Select one or more images'
+    )
+
 class UserProfileImageUploadForm(forms.ModelForm):
     class Meta:
         model = User

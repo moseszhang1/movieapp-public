@@ -121,6 +121,23 @@ class Rental(models.Model):
     def __str__(self):
         return f"{self.user} - {self.movie.title} ({self.status})"
 
+class MovieImage(models.Model):
+    movie = models.ForeignKey(
+        Movie,
+        on_delete=models.CASCADE,
+        related_name='images'       # so you can do movie.images.all()
+    )
+    image = models.ImageField(
+        upload_to='images/movies/',
+        null=False,
+        blank=False
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.movie.title} Image #{self.pk}"
+
+
 class Notification(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     message = models.TextField()

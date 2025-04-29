@@ -45,10 +45,10 @@ class LibrarianCollectionForm(_BaseCollectionForm):
 
 class MovieForm(forms.ModelForm):
     extra_images = forms.FileField(
-        widget=forms.ClearableFileInput(attrs={'multiple': True}),
-        required=False,
-        label="Additional Images"
-    )
+                widget = forms.ClearableFileInput(attrs={'multiple': True}),
+            required = False,
+            label = "Additional Images"
+                         )
     class Meta:
         model = Movie
         fields = [
@@ -56,7 +56,8 @@ class MovieForm(forms.ModelForm):
             'status', 
             'location', 
             'plot_description', 
-            'image', 
+            'image',
+            'extra_images',
             'rating', 
             'year_released', 
             'runtime', 

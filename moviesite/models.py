@@ -29,6 +29,7 @@ class Movie(models.Model):
     location = models.CharField(max_length=100)
     plot_description = models.TextField()
     image = models.ImageField(upload_to='images/movies/')  #stores movie images in a 'movies' folder in S3
+    gallery = models.ManyToManyField('GalleryImage', blank = True,related_name = 'movies')     # a gallery of extra images
     rating = models.DecimalField(max_digits=2, decimal_places=1) # official imdb rating (0.0 to 5.0)
     year_released = models.IntegerField()
     runtime = models.IntegerField()
@@ -165,16 +166,9 @@ class CollectionRequest(models.Model):
     class Meta:
         unique_together = ('collection', 'patron')
 
-class MovieImage(models.Model):
-    movie = models.ForeignKey(
-        Movie,
-        on_delete=models.CASCADE,
-        related_name='images'           # so you can do movie.images.all()
-    )
-    image = models.ImageField(
-        upload_to='images/movies/'      # same folder as the primary image
-    )
+class GalleryImage(models.Model):
+    image = models.ImageField(upload_to='images/movies/')
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.movie.title} Image #{self.pk}"
+        return f"GalleryImage #{self.pk}"

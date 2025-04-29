@@ -12,10 +12,8 @@ from .models import Collection, CollectionRequest, Movie, Collection, Review, Us
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
 from django.db.models import Q
-from .models import MovieImage
-from .forms import MultipleMovieImagesForm
-from django.http import HttpResponseForbidden
-
+from .models import Movie, GalleryImage
+from .forms import MovieForm
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -329,12 +327,10 @@ def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
-            movie = form.save(commit=False)
-            movie.created_by = user
-            movie.save()
-            # save extra images
+            form.save()
             for img in request.FILES.getlist('extra_images'):
-                MovieImage.objects.create(movie=movie, image=img)
+                gallery_img = GalleryImage.objects.create(image=img)
+                Movie.gallery.add(gallery_img)
             return redirect('home-librarian')  # Redirect to the librarian home page
         else:
             # If form is invalid, you can log errors or return them for debugging
@@ -353,29 +349,6 @@ def movie_image_upload(request):
         form = MovieImageUploadForm()
 
     return render(request, 'upload_image.html', {'form': form})
-
-@login_required
-def upload_movie_images(request, id):
-    user = get_logged_in_user(request)
-    if not user or not user.is_librarian:
-        return HttpResponseForbidden("Only librarians may upload images.")
-
-    movie = get_object_or_404(Movie, movie_id=id)
-
-    if request.method == 'POST':
-        form = MultipleMovieImagesForm(request.POST, request.FILES)
-        if form.is_valid():
-            for img in request.FILES.getlist('images'):
-                MovieImage.objects.create(movie=movie, image=img)
-            return redirect('movie-details', id=movie.movie_id)
-    else:
-        form = MultipleMovieImagesForm()
-
-    return render(request, 'moviesite/upload_movie_images.html', {
-        'form': form,
-        'movie': movie,
-    })
-
 
 # ACCOUNT DETAILS
 

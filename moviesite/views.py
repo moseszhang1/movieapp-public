@@ -3,11 +3,11 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.http import HttpResponse, HttpResponseForbidden
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import os, random
 from .forms import EditRequestForm, MovieImageUploadForm, PatronCollectionForm, UserProfileImageUploadForm, LibrarianCollectionForm, MovieForm, SearchForm, RequestCollectionForm, ReviewForm
-from django.shortcuts import render
 from .models import Collection, CollectionRequest, Movie, Collection, Review, User, Rental
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
@@ -22,25 +22,77 @@ def login(request):
     return render(request, 'moviesite/login.html')
 
 def request_collection(request, id):
+    # get session email (or fallback)
     user_data = request.session.get('user_data', {})
+    email = user_data.get('email', 'anonymous@example.com')
+
     collection = get_object_or_404(Collection, pk=id)
+
+    # Check for an existing "open" (pending) request
+    pending = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.PENDING
+    ).exists()
+
+    accepted = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.ACCEPTED
+    ).exists()
+
+    denied = CollectionRequest.objects.filter(
+        collection=collection,
+        patron=email,
+        status=CollectionRequest.DENIED
+    ).exists()
+
+    # If they already have a pending request, block any POST and skip form-creation
+    if pending:
+        if request.method == 'POST':
+            return HttpResponse("You already have a pending request for this collection.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+    elif accepted:
+        if request.method == 'POST':
+            return HttpResponse("Your request has already been accepted.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+    elif denied:
+        if request.method == 'POST':
+            return HttpResponse("Your request has been denied.", status=400)
+        # GET: just render the page with a flag so the template can show a message
+        return render(request, 'moviesite/request_collection.html', {
+            'collection': collection,
+            'already_requested': True,
+        })
+
+    # No existing pending request → proceed as normal
     if request.method == 'POST':
         form = RequestCollectionForm(request.POST)
         if form.is_valid():
             req = form.save(commit=False)
-            req.patron = user_data.get('email', 'anonymous@example.com')
+            req.patron = email
             req.collection = collection
             req.save()
-            # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
-            return redirect('home-patron')  # Redirect to the patron home page
+            return redirect('home-patron')
         else:
-            # If form is invalid, you can log errors or return them for debugging
-            return HttpResponse("Form is invalid: " + str(form.errors))
+            return HttpResponse("Form is invalid: " + str(form.errors), status=400)
     else:
         form = RequestCollectionForm()
-    collection = Collection.objects.get(id=id)
-    return render(request, 'moviesite/request_collection.html', {'form': form, 'collection': collection})
+
+    return render(request, 'moviesite/request_collection.html', {
+        'form': form,
+        'collection': collection,
+        'already_requested': False,
+    })
 
 @csrf_exempt
 def auth_receiver(request):
@@ -187,7 +239,7 @@ def edit_movie(request, id):
     movie = get_object_or_404(Movie, pk=id)
 
     if request.method == 'POST':
-        form = MovieForm(request.POST, instance=movie)
+        form = MovieForm(request.POST, request.FILES, instance=movie)
         if form.is_valid():
             form.save()
             return redirect('movie-details', id=movie.movie_id)  
@@ -254,13 +306,20 @@ def view_movie(request, id):
     })
 
 def get_random_movie(request):
-    movie_ids = list(Movie.objects.values_list('movie_id', flat=True))
-    if (movie_ids):
-        random_id = random.choice(movie_ids)
-        return redirect('movie-details', id=random_id)
-    else: #if no movies exist - error handling
-        return redirect('collections_homepage')
+    """Return one random movie that is *not* locked in a private collection."""
+    eligible_movies = (
+        Movie.objects
+             .exclude(collection_to_movies__visibility=Collection.PRIVATE)
+             .distinct()                       # avoid duplicates created by the join
+             .values_list('movie_id', flat=True)
+    )
 
+    if eligible_movies:
+        random_id = random.choice(list(eligible_movies))
+        return redirect('movie-details', id=random_id)
+
+    # no movies available → fall back gracefully
+    return redirect('collections_homepage')
 
 def add_movie(request):
     if request.method == 'POST' and 'image' in request.FILES:
@@ -434,6 +493,31 @@ def user_profile_image_upload(request):
         return redirect('home-librarian')
     return redirect('home-patron')
 
+def manage_users(request):
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can access this page.")
+
+    users = User.objects.all().order_by('join_date')
+
+    return render(request, 'moviesite/manage_users.html', {
+        'users': users,
+    })
+
+@require_POST
+def promote_user(request, user_id):
+    user = get_logged_in_user(request)
+    if not user or not user.is_librarian:
+        return HttpResponseForbidden("Only librarians can promote users.")
+
+    target_user = get_object_or_404(User, pk=user_id)
+
+    if not target_user.is_librarian:
+        target_user.is_librarian = True
+        target_user.save()
+
+    return redirect('manage-users')
+
 # REVIEWS
 
 def delete_review(request, review_id):
@@ -460,6 +544,10 @@ def add_collection_patron(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = user.email
+
+            if collection.visibility == Collection.PRIVATE:
+                collection.users_allowed.append(user.email)
+
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
@@ -478,6 +566,10 @@ def add_collection_librarian(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = user.email
+
+            if collection.visibility == Collection.PRIVATE:
+                collection.users_allowed.append(user.email)
+
             collection.save()
             # Must call save_m2m() after saving when using commit=False
             form.save_m2m()
@@ -652,7 +744,6 @@ def librarian_collections(request):
     return render(request, 'moviesite/librarian_collections.html', {
         'user_collections': user_collections
     })
-
 
 def librarian_requests(request):
     query = request.GET.get('q')

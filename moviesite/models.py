@@ -1,6 +1,9 @@
 from django.db import models
 from django.utils import timezone
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+from django.db.models import Q
 
 class User(models.Model): 
    first_name = models.CharField(max_length=100)
@@ -36,6 +39,9 @@ class Movie(models.Model):
     def __str__(self):
         return self.title
     
+    def in_private_collection(self):
+        return self.collection_to_movies.filter(visibility=Collection.PRIVATE).exists()
+    
 def default_users_allowed():
     return []
 
@@ -64,6 +70,38 @@ class Collection(models.Model):
 
     def __str__(self):
         return self.title
+    
+    def clean(self):
+        """
+        A movie that already belongs to *any* private collection
+        (other than this one) may not be added.
+        """
+        super().clean()
+
+        if not self.pk:
+            return  # No need to validate if the collection isn't saved yet
+
+        # Refresh movies relationship to avoid stale/missing data
+        if not self.movies.exists():
+            return
+
+        # Movies picked for this collection **that are also in another
+        # private collection**.
+        blocked = (
+            self.movies
+                .filter(collection_to_movies__visibility=Collection.PRIVATE)
+                .exclude(collection_to_movies=self)       # ignore ourselves when editing
+                .distinct()
+        )
+
+        if blocked.exists():
+            titles = ", ".join(blocked.values_list("title", flat=True))
+            raise ValidationError(
+                _("The following movies are already locked inside a private "
+                  "collection and can’t be reused: %(titles)s"),
+                params={"titles": titles},
+                code="private_conflict",
+            )
     
 class Rental(models.Model):
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE)

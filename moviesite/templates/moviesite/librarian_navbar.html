@@ -6,45 +6,45 @@
   <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
   <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
 </head>
-<nav class="navbar navbar-expand-lg fixed-top px-5" style="background-color: #406E48;">
+<nav class="navbar navbar-expand-lg fixed-top px-5 small" style="background-color: #406E48; font-size: 10px;">
   <div class="container-fluid">
     <ul class="navbar-nav me-auto">
-      <li class="nav-item">
+      <li class="nav-item me-3">
         <a class="nav-link text-white" href="{% url 'collections-homepage' %}">Movies</a>
       </li>
-      <li class="nav-item">
-        <form method="get" action="{% url 'collections-homepage' %}" class="d-flex ms-3">
+      <li class="nav-item me-3">
+        <form method="get" action="{% url 'collections-homepage' %}" class="d-flex">
           <input type="text" name="query" class="form-control" placeholder="Search movies..." value="{{ request.GET.query }}">
           <button type="submit" class="btn btn-outline-light ms-2">Search</button>
         </form>
       </li>
-      <li class="nav-item">
-        <a class="nav-link text-white" href="{% url 'random-movie' %}">Suprise Me!</a>
+      <li class="nav-item me-3">
+        <a class="nav-link text-white" href="{% url 'random-movie' %}">Surprise Me!</a>
       </li>
-    </ul>
-
-    <ul class="navbar-nav ms-auto">
-      <li class="nav-item">
+      <li class="nav-item me-3">
         <a class="nav-link text-white" href="{% url 'librarian-collections' %}">Manage Collections</a>
       </li>
-      <li class="nav-item">
+      <li class="nav-item me-3">
         <a class="nav-link text-white" href="{% url 'add-collection-librarian' %}">Add Collection</a>
       </li>
-      <li class="nav-item">
+      <li class="nav-item me-3">
         <a class="nav-link text-white" href="{% url 'add-movie' %}">Add Movie</a>
       </li>
-      <li class="nav-item">
+      <li class="nav-item me-3">
         <a class="nav-link text-white" href="{% url 'home-librarian' %}">Profile</a>
       </li>
-      <li class="nav-item">
-        <a class="nav-link text-white" href="{% url 'requests' %}">Requests</a>
+      <li class="nav-item me-3">
+        <a class="nav-link text-white" href="{% url 'requests' %}">Rental Requests</a>
       </li>
-      <li>
-        <a class="nav-link text-white ms-5" href="{% url 'librarian-requests' %}">Manage Collection Access</a>
+      <li class="nav-item me-3">
+        <a class="nav-link text-white" href="{% url 'librarian-requests' %}">Manage Collection Access</a>
+      </li>
+      <li class="nav-item me-3">
+        <a class="nav-link text-white" href="{% url 'manage-users' %}">Manage Users</a>
       </li>
       <li class="nav-item">
         <a class="nav-link text-white" href="{% url 'sign_out' %}">Log Out</a>
       </li>
     </ul>
   </div>
-</nav>      
+</nav>

@@ -2,76 +2,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movie Site</title>
-    <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
-    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
-    <style>
-        .card-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 2rem;
-        }
-        .card {
-            width: 24rem;
-            border: none;
-            border-radius: 15px;
-            background: white;
-            transition: transform 0.2s ease-in-out;
-            opacity: 0.75;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-        }
-        .card-body {
-            padding: 2.5rem;
-        }
-        .card-title {
-            font-size: 2.5rem;
-            color: '#406E48';
-            margin-bottom: 1.5rem;
-        }
-        .card-text {
-            color: #666;
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-        }
-        .btn-custom {
-            display: block;
-            background-color: #406E48;
-            color: white;
-            padding: 0.8rem 1.5rem;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-bottom: 1rem;
-            transition: background-color 0.2s ease;
-        }
-        .btn-custom:hover {
-            background-color: #355a3b;
-            color: white;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Site</title>
+
+  <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
+  <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+
+  <style>
+    .card-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    /* ---------- Card base ---------- */
+    .card {
+      width: 24rem;
+      border: none;
+      border-radius: 15px;
+      background: white;
+      transition: transform 0.2s ease-in-out;
+      /* Fade-in starts fully transparent (override old 0.75) */
+      opacity: 0;
+      /* Apply the animation once when the page loads */
+      animation: cardFade 0.6s ease-in-out 0.8s forwards;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-body { padding: 2.5rem; }
+
+    .card-title {
+      font-size: 2.5rem;
+      color: #406E48;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-text {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn-custom {
+      display: block;
+      background-color: #406E48;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-bottom: 1rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-custom:hover { background-color: #355a3b; color: white; }
+
+    /* ---------- Fade-in keyframes ---------- */
+    @keyframes cardFade {
+      0%   { opacity: 0;   transform: scale(0.95); }
+      100% { opacity: 0.75; transform: scale(1);    } /* final opacity matches your original */
+    }
+
+    /* Respect reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        opacity: 0.75;
+        animation: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    {% include 'moviesite/home_navbar.html' %}
+  {% include 'moviesite/home_navbar.html' %}
 
-    <div class="card-container">
-        <div class="card shadow-lg">
-            <div class="card-body text-center">
-                <p class="card-title">filmshelf</h5>
-                <p class="card-text">choose your next action below:</p>
-                <a href="/collections-homepage" class="btn-custom">browse movies</a>
-                <a href="/login" class="btn-custom">login</a>
-            </div>
-        </div>
+  <div class="card-container">
+    <div class="card shadow-lg">
+      <div class="card-body text-center">
+        <p class="card-title">filmshelf</p>
+        <p class="card-text">choose your next action below:</p>
+        <a href="/collections-homepage" class="btn-custom">browse movies</a>
+        <a href="/login" class="btn-custom">login</a>
+      </div>
     </div>
+  </div>
 
-    
-
-    {% include 'moviesite/footer.html' %}
+  {% include 'moviesite/footer.html' %}
 </body>
 </html>

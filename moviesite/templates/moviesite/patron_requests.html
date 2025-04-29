@@ -3,14 +3,18 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>My Collections</title>
+    <title>My Private Requests</title>
     <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" />
 </head>
 <body>
     {% include 'moviesite/patron_navbar.html' %}
     
     <div class="container mt-5">
-        <h2>My Collections</h2>
+        <br>
+        <br>
+        <br>
+        <br>
+        <h2 class="text-white">My Private Requests</h2>
         {% if patron_requests %}
             <br>
             <table class="table table-striped">
@@ -33,7 +37,7 @@
             </table>
         {% else %}
             <br>
-            <p>You have no private requests yet.</p>
+            <p class="text-white">You have no private requests yet.</p>
         {% endif %}
     </div>
 

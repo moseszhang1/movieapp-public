@@ -51,4 +51,5 @@ urlpatterns = [
     path('delete-movie/<int:id>/', views.delete_movie, name='delete-movie'),
     path('manage-users/', views.manage_users, name='manage-users'),
     path('promote-user/<int:user_id>/', views.promote_user, name='promote-user'),
+    path("collections/<int:pk>/", views.collection_detail, name="collection-detail"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)#

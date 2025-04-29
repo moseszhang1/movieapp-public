@@ -785,3 +785,25 @@ def edit_request(request, request_id):
         form = EditRequestForm(instance=req)
     
     return render(request, 'moviesite/edit_request.html', {'form': form, 'request': req})
+
+def collection_detail(request, pk):
+    """
+    Dedicated page that lists *only* the movies in one collection.
+    """
+    collection = get_object_or_404(Collection, pk=pk)
+
+    # `filtered_movies` is what you already use on the main page.
+    # It likely returns a list/QuerySet that’s pre-filtered for the visitor.
+    movies = Movie.objects.filter(collection_to_movies=collection).order_by("title")
+    q = request.GET.get("q", "").strip()
+    if q:
+        movies = movies.filter(title__icontains=q)
+
+    ctx = {
+        "collection": collection,
+        "movies": movies,
+        # re-use any context bits your nav bars expect:
+        'user_role': get_user_role(request),
+    }
+    return render(request, "moviesite/collection_detail.html", ctx)
+

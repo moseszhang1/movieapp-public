@@ -1,32 +1,114 @@
 {% load static %}
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Movie Site</title>
-  <link href="{% static 'moviesite/styles.css' %}" rel="stylesheet">
-  <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+
+  <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+  /* ────────── slide-down on first load ────────── */
+  @media (prefers-reduced-motion:no-preference){
+    .drop-in{transform:translateY(-100%);
+             animation:navbarDrop .8s ease-in-out .1s forwards;}
+    @keyframes navbarDrop{to{transform:translateY(0);}}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .drop-in{transform:none;animation:none;}
+  }
+
+  /* ────────── shared movie-site navbar theme ────────── */
+  .navbar-movie{
+    background:#406E48;
+    font-size:.875rem;
+  }
+  .navbar-movie .nav-link{
+    position:relative;
+    color:#fff;
+    transition:color .2s ease,transform .2s ease;
+  }
+  .navbar-movie .nav-link::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-2px;
+    width:0; height:2px;
+    background:#fff;
+    transition:width .2s ease;
+  }
+  .navbar-movie .nav-link:hover,
+  .navbar-movie .nav-link:focus{
+    color:#BFE8C5;
+    transform:translateY(-2px);
+  }
+  .navbar-movie .nav-link:hover::after,
+  .navbar-movie .nav-link:focus::after{
+    width:100%;
+  }
+
+  /* ────────── manual collapse / expand (≤991 px) ────────── */
+  @media (max-width:991.98px){
+    .navbar-collapse{display:none;width:100%;}
+    #navToggleSite:checked ~ .navbar-collapse{
+      display:block;padding-top:.75rem;
+    }
+    .navbar-collapse .navbar-nav{
+      flex-direction:column;gap:.5rem;
+    }
+  }
+
+  /* ────────── text-icon toggler: white + pointer ────────── */
+  .navbar-toggler{border:none;background:none;padding:.25rem .5rem;cursor:pointer;}
+  .toggler-text{
+    font-size:1.6rem;line-height:1;color:#fff;user-select:none;
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .navbar-toggler:hover .toggler-text,
+  .navbar-toggler:focus .toggler-text{
+    opacity:.85;transform:translateY(-2px);
+  }
+  </style>
 </head>
-<nav class="navbar navbar-expand-lg fixed-top px-5" style="background-color: #406E48;">
-    <div class="container-fluid">
-        <div class="navbar-expand" id="navbarColor01">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link active text-white me-3" href="{% url 'collections-homepage' %}">Movies</a>
-                </li>
-                <li class="nav-item">
-                    <form method="get" action="{% url 'collections-homepage' %}" class="d-flex">
-                        <input type="text" name="query" class="form-control" placeholder="Search movies..." value="{{ request.GET.query }}">
-                        <button type="submit" class="btn btn-outline-light ms-2">Search</button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-        <div class="d-flex">
-            {% if request.session.user_data %}
-                <a class="nav-link text-white" href="{% url 'sign_out' %}">Log Out</a>
-            {% else %}
-                <a class="nav-link text-white" href="{% url 'login' %}">Log In</a>
-            {% endif %}
-        </div>
+
+<body>
+<nav class="navbar navbar-expand-lg fixed-top px-5 drop-in navbar-movie">
+  <div class="container-fluid">
+
+    <!-- brand -->
+    <a class="navbar-brand text-white fw-bold me-5"
+       href="{% url 'collections-homepage' %}">Movies</a>
+
+    <!-- no-JS mobile toggler -->
+    <input type="checkbox" id="navToggleSite" class="d-none">
+    <label for="navToggleSite" class="navbar-toggler d-lg-none"
+           aria-label="Toggle navigation">
+      <span class="toggler-text">☰</span>
+    </label>
+
+    <!-- collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarColor01">
+      <!-- left side -->
+      <ul class="navbar-nav me-auto align-items-lg-center gap-lg-3">
+        <li class="nav-item">
+          <form method="get" action="{% url 'collections-homepage' %}" class="d-flex">
+            <input type="text" name="query" class="form-control form-control-sm"
+                   placeholder="Search movies…" value="{{ request.GET.query }}">
+            <button type="submit" class="btn btn-outline-light btn-sm ms-2">Search</button>
+          </form>
+        </li>
+      </ul>
+
+      <!-- right side -->
+      <div class="d-flex">
+        {% if request.session.user_data %}
+          <a class="nav-link text-white" href="{% url 'sign_out' %}">Log Out</a>
+        {% else %}
+          <a class="nav-link text-white my-3" href="{% url 'login' %}">Log In</a>
+        {% endif %}
+      </div>
     </div>
+  </div>
 </nav>
+</body>
+</html>

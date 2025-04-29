@@ -83,12 +83,15 @@
                         {{ form.image }}
                     </div>
                     <!-- NEW: multiple extra images -->
-                    <div class="mb-3">
-                        <label for="{{ form.gallery_images.id_for_label }}" class="form-label">
-                            {{ form.gallery_images.label }}
-                        </label>
-                        {{ form.gallery_images }}
-                    </div>
+  <div class="mb-3">
+    <label class="form-label">Additional Images</label>
+    <div id="gallery-inputs">
+      <input type="file" name="gallery_images" class="form-control mb-2">
+    </div>
+    <button type="button" id="add-image-btn" class="btn btn-secondary btn-sm">
+      Add another image
+    </button>
+  </div>
                     <div class="mb-3">
                         <label for="{{ form.rating.id_for_label }}" class="form-label">IMDb Rating</label>
                         {{ form.rating }}
@@ -108,6 +111,16 @@
 
                     <button type="submit" class="btn-custom">Add Movie</button>
                 </form>
+                <script>
+  document.getElementById('add-image-btn').addEventListener('click', function() {
+    const container = document.getElementById('gallery-inputs');
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.name = 'gallery_images';
+    input.className = 'form-control mb-2';
+    container.appendChild(input);
+  });
+</script>
             </div>
         </div>
     </div>

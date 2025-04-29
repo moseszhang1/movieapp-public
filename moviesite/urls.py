@@ -27,12 +27,12 @@ urlpatterns = [
     # this page can be seen by both users and non-users
     # it displays movies sorted in rows by genre (collection) 
     path('collections-homepage/', views.collections_homepage, name='collections-homepage'),
-    path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
+    #path('upload-profile-picture/', views.user_profile_image_upload, name='user-profile-image-upload'),
     path('add-collection-patron', views.add_collection_patron, name='add-collection-patron'),
     path('add-collection-librarian', views.add_collection_librarian, name='add-collection-librarian'),
     path('add-movie', views.add_movie, name='add-movie'),
     path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
-    path('movie/<int:id>/upload-images/', upload_movie_images, name='upload-movie-images'),
+    #path('movie/<int:id>/upload-images/', upload_movie_images, name='upload-movie-images'),
     path('request-collection/<int:id>/', views.request_collection, name='request-collection'),
     path('patron-requests/', views.patron_requests, name='patron-requests'),
     path('librarian-requests/', views.librarian_requests, name='librarian-requests'),

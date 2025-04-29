@@ -592,12 +592,17 @@ def collections_homepage(request):
     if query:
         collections = (
             Collection.objects
-                      .prefetch_related("movies")
-                      .filter(movies__title__icontains=query)
-                      .distinct()
+                    .prefetch_related("movies")
+                    .filter(
+                        Q(movies__title__icontains=query) | 
+                        Q(title__icontains=query)
+                    )
+                    .distinct()
         )
     else:
         collections = Collection.objects.prefetch_related("movies").all()
+
+
 
     # 2) Attach the per-collection filtered_movies
     for collection in collections:

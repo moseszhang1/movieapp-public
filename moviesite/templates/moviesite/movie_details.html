@@ -217,40 +217,35 @@
                 {% else %}
                     <p>No image available</p>
                 {% endif %}
+                <!-- ★ NEW: gallery carousel inside the same column -->
+                {% if movie.gallery_images.all %}
+                    <div id="movieGalleryCarousel" class="carousel slide mt-3" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                          {% for img in movie.gallery_images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                              <img src="{{ img.image.url }}"
+                                   class="d-block w-100"
+                                   alt="Gallery image {{ forloop.counter }}">
+                            </div>
+                          {% endfor %}
+                        </div>
+
+                        {% if movie.gallery_images.count > 1 %}
+                          <button class="carousel-control-prev" type="button"
+                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                          </button>
+                          <button class="carousel-control-next" type="button"
+                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                          </button>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <p style="color:#bbb; margin-top:1rem;">No additional images.</p>
+                    {% endif %}
             </div>
 
-            <!--for carousel of extra images -->
-            <hr class="section-divider">
-<div class="section-title">Gallery</div>
-
-{% if movie.gallery_images.all %}
-  <div id="movieGalleryCarousel" class="carousel slide" data-bs-ride="carousel">
-    <div class="carousel-inner">
-      {% for img in movie.gallery_images.all %}
-        <div class="carousel-item {% if forloop.first %}active{% endif %}">
-          <img src="{{ img.image.url }}"
-               class="d-block w-100"
-               alt="Gallery image {{ forloop.counter }}">
-        </div>
-      {% endfor %}
-    </div>
-
-    {% if movie.gallery_images.count > 1 %}
-      <button class="carousel-control-prev" type="button"
-              data-bs-target="#movieGalleryCarousel" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
-      </button>
-      <button class="carousel-control-next" type="button"
-              data-bs-target="#movieGalleryCarousel" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
-      </button>
-    {% endif %}
-  </div>
-{% else %}
-  <p style="color: #bbb;">No additional images.</p>
-{% endif %}
 
 
             <!-- movie details -->
@@ -398,3 +393,8 @@
     {% include 'moviesite/footer.html' %}
 </body>
 </html>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"
+        integrity="…"
+        crossorigin="anonymous"></script>
+

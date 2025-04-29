@@ -304,27 +304,6 @@
             
                 <hr class="section-divider">
 
-                <hr class="section-divider">
-
-<div>
-  <div class="section-title">Gallery</div>
-  {% if user_role == 'librarian' %}
-    <a href="{% url 'upload-movie-images' movie.movie_id %}" class="btn btn-sm btn-outline-light mb-3">
-      Add Images
-    </a>
-  {% endif %}
-  <div class="d-flex flex-wrap gap-2">
-    {% for img in movie.images.all %}
-      <img
-        src="{{ img.image.url }}"
-        alt="Image for {{ movie.title }}"
-        style="max-width:150px; border-radius:0.5rem;"
-      >
-    {% empty %}
-      <p style="color:#bbb;">No additional images.</p>
-    {% endfor %}
-  </div>
-</div>
 
 
                 <!-- Leave a Review -->

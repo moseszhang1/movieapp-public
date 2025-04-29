@@ -10,7 +10,11 @@
     {% include 'moviesite/patron_navbar.html' %}
     
     <div class="container mt-5">
-        <h2>My Collections</h2>
+        <br>
+        <br>
+        <br>
+        <br>
+        <h2 class="text-white">My Collections</h2>
         {% if user_collections %}
             <br>
             <table class="table table-striped">
@@ -34,7 +38,7 @@
             </table>
         {% else %}
             <br>
-            <p>You have no collections yet.</p>
+            <p class="text-white">You have no collections yet.</p>
         {% endif %}
     </div>
 

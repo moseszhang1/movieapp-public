@@ -12,8 +12,6 @@ from .models import Collection, CollectionRequest, Movie, Collection, Review, Us
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
 from django.db.models import Q
-from .models import Movie, GalleryImage
-from .forms import MovieForm
 
 def index(request):
     return render(request, 'moviesite/index.html')
@@ -328,9 +326,6 @@ def add_movie(request):
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-            for img in request.FILES.getlist('extra_images'):
-                gallery_img = GalleryImage.objects.create(image=img)
-                Movie.gallery.add(gallery_img)
             return redirect('home-librarian')  # Redirect to the librarian home page
         else:
             # If form is invalid, you can log errors or return them for debugging

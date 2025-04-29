@@ -172,3 +172,4 @@ class GalleryImage(models.Model):
 
     def __str__(self):
         return f"GalleryImage #{self.pk}"
+

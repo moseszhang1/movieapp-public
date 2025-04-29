@@ -164,7 +164,15 @@
         {% for collection in collections %}
             <br>
             {% if collection.visibility == "public" or request.session.user_data %}
-                <div class="collections-title">{{ collection.title }}</div>
+            <div class="d-flex align-items-center collections-title">
+                {{ collection.title }}
+        
+                {# tiny “view” button — shown only when the visitor has access #}
+                <a href="{% url 'collection-detail' collection.id %}"
+                    class="text-white btn btn-sm ms-2 mt-2 flex-shrink-0">
+                    View collection
+                </a>
+            </div>
             {% endif %}
             <div class="movies-row">
                 {% for movie in collection.filtered_movies %}
@@ -185,7 +193,7 @@
                             <div class="movie-card">
                                 <div class="movie-title">This movie belongs to a private collection. Click here to request access.</div>
                                 <div class="rating-badge">N/A</div>
-                                <img src="https://movierentals.s3.amazonaws.com/images/movies/private_BnjdTob.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4RCAOPMIR6AL4KWD%2F20250429%2Fus-east-2%2Fs3%2Faws4_request&X-Amz-Date=20250429T212939Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=271cc64902487bfb38d1814099c906a5b9a95d8c2a6831e7c10cda07ac47d1cd" alt="private-movie" class="movie-img">
+                                <img src="https://movierentals.s3.us-east-2.amazonaws.com/private.png" alt="private-movie" class="movie-img">
                             </div>
                         </a>
                     {% endif %}

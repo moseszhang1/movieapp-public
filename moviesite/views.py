@@ -614,7 +614,7 @@ def collections_homepage(request):
              .distinct()
     )
 
-    # 4) Build the "recommended movies" section:
+    # 4) Build the "recommended movies" section recommended_movies
     #
     user = get_logged_in_user(request)
     recommended_movies = None
@@ -622,7 +622,7 @@ def collections_homepage(request):
     if user:
         top_collection = get_user_top_collection_genre(user)
         if top_collection:
-            matching_collections = Collection.objects.filter(title=top_collection, visibility=Collection.PUBLIC)
+            matching_collections = collections.filter(title=top_collection, visibility=Collection.PUBLIC)
             recommended_movies = Movie.objects.filter(collection_to_movies__in=matching_collections).distinct()
         
         

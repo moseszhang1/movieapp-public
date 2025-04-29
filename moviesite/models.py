@@ -46,6 +46,13 @@ class Movie(models.Model):
 def default_users_allowed():
     return []
 
+class MovieGalleryImage(models.Model):
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name='gallery_images')
+    image = models.ImageField(upload_to='movies/gallery/')  # uses default storage (e.g., S3)
+
+    def __str__(self):
+        return f"{self.movie.title} - Gallery Image {self.id}"
+
 class Collection(models.Model):
     PUBLIC = 'public'
     PRIVATE = 'private'

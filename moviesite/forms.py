@@ -44,6 +44,11 @@ class LibrarianCollectionForm(_BaseCollectionForm):
         fields = ['title', 'description', 'movies', 'visibility']
 
 class MovieForm(forms.ModelForm):
+    gallery_images = forms.ImageField(
+        label="Additional Images",
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'multiple': True})
+    )
     class Meta:
         model = Movie
         fields = [

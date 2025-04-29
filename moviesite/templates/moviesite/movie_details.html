@@ -279,7 +279,7 @@
                                     {% csrf_token %}
                                     <div class="form-group">
                                         <label for="rental_period">Rental Period (in days):</label>
-                                        <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" required>
+                                        <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" max="31" required>
                                     </div>
                                     <button type="submit" class="btn btn-primary">Rent</button>
                                 </form>                      

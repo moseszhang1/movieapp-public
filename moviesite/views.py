@@ -645,7 +645,7 @@ def get_user_top_collection_genre(user):
     if not completed_rentals:
         return None
     
-    top_collection = Collection.objects.filter(movies__id__in=completed_rentals).annotate(match_count=Count('movies')).order_by('-match_count').first()
+    top_collection = Collection.objects.filter(movies__movie_id__in=completed_rentals).annotate(match_count=Count('movies')).order_by('-match_count').first()
     if top_collection:
         return top_collection.title
     

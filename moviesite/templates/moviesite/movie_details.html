@@ -41,7 +41,6 @@
             padding: 2rem;
             gap: 2rem;
             height: calc(100vh - 120px); /* fills screen vertically under navbar/footer */
-            overflow: hidden; /* prevents scroll on whole container */
         }
 
         .movie-img {
@@ -391,10 +390,12 @@
     </main>
 
     {% include 'moviesite/footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"
+        integrity="…"
+        crossorigin="anonymous">
+    </script>
 </body>
 </html>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"
-        integrity="…"
-        crossorigin="anonymous"></script>
+
 

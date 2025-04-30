@@ -49,8 +49,8 @@
         }
 
         .movie-img img {
-            height: 100%;
-            width: 100%;
+            height: 70%;
+            width: auto;
             object-fit: cover;
             border-radius: 1rem;
         }
@@ -208,6 +208,36 @@
           height: 3rem;
           top: 50%;
           transform: translateY(-50%);
+          margin-top: 6rem;
+        }
+        /* ───── Uniform gallery rectangle ───── */
+
+        .movie-gallery{
+            width:100%;
+            /* 16 : 9 looks good for stills & backdrops – tweak as you like */
+            aspect-ratio:16/9;
+            max-height:12rem;      /* hard ceiling so it never grows too tall */
+            overflow:hidden;
+            border-radius:0.75rem;
+        }
+
+        /* make every slide fill the gallery box */
+        .movie-gallery .carousel-item,
+        .movie-gallery .gallery-img{
+            width:100%;
+            height:100%;
+        }
+
+        /* keep the picture’s proportions while filling the frame */
+        .gallery-img{
+            object-fit:cover;      /* crops excess, never distorts */
+            display:block;
+        }
+
+        /* centre the nav arrows vertically inside the shorter strip */
+        .gallery-control{
+            top:50%;
+            transform:translateY(-50%);
         }
     </style>    
 </head>
@@ -232,31 +262,42 @@
                 {% endif %}
                 <!-- ★ NEW: gallery carousel inside the same column -->
                 {% if movie.gallery_images.all %}
-                    <div id="movieGalleryCarousel" class="carousel slide mt-3" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                          {% for img in movie.gallery_images.all %}
-                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                              <img src="{{ img.image.url }}"
-                                   class="d-block w-100"
-                                   alt="Gallery image {{ forloop.counter }}">
-                            </div>
-                          {% endfor %}
-                        </div>
+                <!-- add movie-gallery to size the whole carousel -->
+                <div id="movieGalleryCarousel"
+                    class="carousel slide movie-gallery mt-3"
+                    data-bs-ride="carousel">
 
-                        {% if movie.gallery_images.count > 1 %}
-                          <button class="carousel-control-prev" type="button"
-                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon"></span>
-                          </button>
-                          <button class="carousel-control-next" type="button"
-                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="next">
-                            <span class="carousel-control-next-icon"></span>
-                          </button>
-                        {% endif %}
-                      </div>
-                    {% else %}
-                      <p style="color:#bbb; margin-top:1rem;">No additional images.</p>
+                    <div class="carousel-inner">
+                    {% for img in movie.gallery_images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <!-- use gallery-img instead of Bootstrap’s w-100 / h-25 helpers -->
+                        <img src="{{ img.image.url }}"
+                            class="gallery-img"
+                            alt="Gallery image {{ forloop.counter }}">
+                        </div>
+                    {% endfor %}
+                    </div>
+
+                    {% if movie.gallery_images.count > 1 %}
+                    <!-- add gallery-control so the arrows stay centred on the
+                        new, shorter rectangle -->
+                    <button class="carousel-control-prev gallery-control"
+                            type="button"
+                            data-bs-target="#movieGalleryCarousel"
+                            data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next gallery-control"
+                            type="button"
+                            data-bs-target="#movieGalleryCarousel"
+                            data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
                     {% endif %}
+                </div>
+                {% else %}
+                <p style="color:#bbb; margin-top:1rem;">No additional images.</p>
+                {% endif %}
             </div>
 
 

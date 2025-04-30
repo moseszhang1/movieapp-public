@@ -590,50 +590,56 @@ def add_collection(request):
     return render(request, 'moviesite/add-collection.html')
 
 def collections_homepage(request):
-    form  = SearchForm(request.GET)
+    form = SearchForm(request.GET)
     query = request.GET.get('query', '')
+    search_type = request.GET.get('search_type', 'movie')
 
-    # 1) Build your collections list (filtered by movie title if there's a query)
+    # 1) Filter collections based on radio input
     if query:
-        collections = (
-            Collection.objects
-                      .prefetch_related("movies")
-                      .filter(movies__title__icontains=query)
-                      .distinct()
-        )
+        if search_type == 'collection':
+            collections = (
+                Collection.objects
+                          .prefetch_related("movies")
+                          .filter(title__icontains=query)
+                          .distinct()
+            )
+        else:  # default to 'movie' search
+            collections = (
+                Collection.objects
+                          .prefetch_related("movies")
+                          .filter(movies__title__icontains=query)
+                          .distinct()
+            )
     else:
         collections = Collection.objects.prefetch_related("movies").all()
 
-    # 2) Attach the per-collection filtered_movies
+    # 2) Attach filtered_movies for display
     for collection in collections:
         if query:
-            collection.filtered_movies = collection.movies.filter(title__icontains=query)
+            if search_type == 'collection' and query.lower() in collection.title.lower():
+                collection.filtered_movies = collection.movies.all()
+            else:
+                collection.filtered_movies = collection.movies.filter(title__icontains=query)
         else:
             collection.filtered_movies = collection.movies.all()
 
-    # 3) Build the "all available movies" section:
-    #    exclude any movie that sits in a private collection
+    # 3) Unprotected movies section (optional filtering)
     unprotected_movies = (
         Movie.objects
              .exclude(collection_to_movies__visibility=Collection.PRIVATE)
              .distinct()
     )
+    if query and search_type == 'movie':
+        unprotected_movies = unprotected_movies.filter(title__icontains=query)
 
-    # 4) Build the "recommended movies" section recommended_movies
-    #
+    # 4) Recommended movies for logged-in users
     user = get_logged_in_user(request)
     recommended_movies = None
-
     if user:
         top_collection = get_user_top_collection_genre(user)
         if top_collection:
             matching_collections = collections.filter(title=top_collection, visibility=Collection.PUBLIC)
             recommended_movies = Movie.objects.filter(collection_to_movies__in=matching_collections).distinct()
-        
-        
-    # Optionally also filter by the search query
-    if query:
-        unprotected_movies = unprotected_movies.filter(title__icontains=query)
 
     return render(request, 'moviesite/collections_homepage.html', {
         'collections':        collections,

@@ -1,6 +1,13 @@
 # forms.py
 from django import forms
 from .models import Movie, User, Collection, Review, CollectionRequest
+from django.forms.widgets import FileInput
+
+class MultiFileInput(FileInput):
+    """
+    A FileInput that allows selecting multiple files.
+    """
+    allow_multiple_selected = True
 
 class MovieImageUploadForm(forms.ModelForm):
     class Meta:
@@ -51,7 +58,8 @@ class MovieForm(forms.ModelForm):
             'status', 
             'location', 
             'plot_description', 
-            'image', 
+            'image',
+            #'gallery_images',
             'rating', 
             'year_released', 
             'runtime', 

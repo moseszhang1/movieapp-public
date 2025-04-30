@@ -40,7 +40,6 @@
             padding: 2rem;
             gap: 2rem;
             height: calc(100vh - 120px); /* fills screen vertically under navbar/footer */
-            overflow: hidden; /* prevents scroll on whole container */
         }
 
         .movie-img {
@@ -195,6 +194,21 @@
             padding: 0.5rem;
             border-radius: 5px;
         }
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+          background-color: rgba(0,0,0,0.6);
+          border-radius: 50%;
+          width: 3rem;
+          height: 3rem;
+          background-size: 1.5rem;
+        }
+        .carousel-control-prev,
+        .carousel-control-next {
+          width: 3rem;
+          height: 3rem;
+          top: 50%;
+          transform: translateY(-50%);
+        }
     </style>    
 </head>
 
@@ -216,7 +230,36 @@
                 {% else %}
                     <p>No image available</p>
                 {% endif %}
-            </div>            
+                <!-- ★ NEW: gallery carousel inside the same column -->
+                {% if movie.gallery_images.all %}
+                    <div id="movieGalleryCarousel" class="carousel slide mt-3" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                          {% for img in movie.gallery_images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                              <img src="{{ img.image.url }}"
+                                   class="d-block w-100"
+                                   alt="Gallery image {{ forloop.counter }}">
+                            </div>
+                          {% endfor %}
+                        </div>
+
+                        {% if movie.gallery_images.count > 1 %}
+                          <button class="carousel-control-prev" type="button"
+                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                          </button>
+                          <button class="carousel-control-next" type="button"
+                                  data-bs-target="#movieGalleryCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                          </button>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <p style="color:#bbb; margin-top:1rem;">No additional images.</p>
+                    {% endif %}
+            </div>
+
+
 
             <!-- movie details -->
             <div class="movie_details">
@@ -302,7 +345,7 @@
                 </div>
             
                 <hr class="section-divider">
-            
+
                 <!-- Leave a Review -->
                 <div>
                     <div class="section-title">Leave a Review</div>
@@ -361,5 +404,12 @@
     </main>
 
     {% include 'moviesite/footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"
+        integrity="…"
+        crossorigin="anonymous">
+    </script>
 </body>
 </html>
+
+
+

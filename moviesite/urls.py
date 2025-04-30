@@ -2,6 +2,8 @@ from django.urls import path, include
 from . import views
 from django.conf import settings
 from django.conf.urls.static import static
+#from .views import upload_movie_images
+
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -30,6 +32,7 @@ urlpatterns = [
     path('add-collection-librarian', views.add_collection_librarian, name='add-collection-librarian'),
     path('add-movie', views.add_movie, name='add-movie'),
     path('movie-details/<int:id>/', views.view_movie, name='movie-details'),
+    #path('movie/<int:id>/upload-images/', upload_movie_images, name='upload-movie-images'),
     path('request-collection/<int:id>/', views.request_collection, name='request-collection'),
     path('patron-requests/', views.patron_requests, name='patron-requests'),
     path('librarian-requests/', views.librarian_requests, name='librarian-requests'),

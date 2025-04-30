@@ -602,10 +602,7 @@ def collections_homepage(request):
             collections = (
                 Collection.objects
                           .prefetch_related("movies")
-                          .filter(
-                              Q(movies__title__icontains=query) |
-                              Q(title__icontains=query)  # let collections appear even if only their name matched
-                          )
+                          .filter(movies__title__icontains=query)
                           .distinct()
             )
     else:

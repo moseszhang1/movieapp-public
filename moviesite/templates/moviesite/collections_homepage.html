@@ -166,12 +166,13 @@
             {% if collection.visibility == "public" or request.session.user_data %}
             <div class="d-flex align-items-center collections-title">
                 {{ collection.title }}
-        
-                {# tiny “view” button — shown only when the visitor has access #}
-                <a href="{% url 'collection-detail' collection.id %}"
-                    class="text-white btn btn-sm ms-2 mt-2 flex-shrink-0">
-                    View collection
-                </a>
+                {% if collection.visibility == "public" or request.session.user_data and request.session.user_data.email in collection.users_allowed %}
+                    {# tiny “view” button — shown only when the visitor has access #}
+                    <a href="{% url 'collection-detail' collection.id %}"
+                        class="text-white btn btn-sm ms-2 mt-2 flex-shrink-0">
+                        View collection
+                    </a>
+                {% endif %}
             </div>
             {% endif %}
             <div class="movies-row">
